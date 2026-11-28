@@ -63,8 +63,9 @@ It triages first — does real money move, is real personal data involved, are y
 
 ## 📊 The dashboard
 
-<!-- Drop a screenshot at docs/dashboard.png and uncomment:
-![Fintech Doctor dashboard](docs/dashboard.png) -->
+![The Fintech Doctor dashboard: a filterable findings list beside a detail pane showing the plain-English explanation, what's wrong, the file:line evidence and the governing law](docs/dashboard.png)
+
+<sub>Example exam on a fictional company, generated from `examples/sample-findings.json`.</sub>
 
 Say `dashboard` and you get **one self-contained HTML file** in `~/fintech-doctor-reports/`, opened in your browser.
 
