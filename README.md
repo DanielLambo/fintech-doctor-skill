@@ -221,7 +221,7 @@ Have a qualified fintech lawyer review any compliance decision before you launch
 
 ## License
 
-Free to use — including commercially, on your own code and your clients' code. You may not resell or redistribute it as a compliance product, and you may not remove the attribution. See [LICENSE](LICENSE).
+Free to use — including commercially, on your own code and your clients' code. You may not resell or redistribute it as a compliance product, and you may not remove the attribution. See the [Free Use License v1.0](LICENSE).
 
 Third-party credits and their licenses: [NOTICE.md](NOTICE.md) · Trademark use: [TRADEMARKS.md](TRADEMARKS.md) · Security reporting: [SECURITY.md](SECURITY.md)
 
