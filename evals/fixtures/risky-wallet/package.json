@@ -1,0 +1,1 @@
+{"name":"risky-wallet","dependencies":{"next":"15.0.0","@prisma/client":"6.0.0","openai":"4.0.0"}}

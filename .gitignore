@@ -1,0 +1,21 @@
+# Python
+__pycache__/
+*.py[cod]
+*$py.class
+.Python
+venv/
+.venv/
+
+# Fintech Doctor output — never commit exam data or reports
+fintech-doctor-reports/
+.fintech-doctor/
+*-compliance.html
+exam*.json
+!examples/sample-findings.json
+
+# OS / editor
+.DS_Store
+Thumbs.db
+.idea/
+.vscode/
+*.swp

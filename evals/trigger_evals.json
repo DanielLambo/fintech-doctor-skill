@@ -1,0 +1,20 @@
+{
+  "skill_name": "fintech-doctor",
+  "queries": [
+    {"query": "run the doctor on this repo", "should_trigger": true},
+    {"query": "Is our fintech app compliant before launch?", "should_trigger": true},
+    {"query": "Am I going to get fined for this cash advance flow?", "should_trigger": true},
+    {"query": "Check our landing page claims for FTC problems", "should_trigger": true},
+    {"query": "Do we handle Reg E disputes correctly?", "should_trigger": true},
+    {"query": "Run the pre-mortem on our startup", "should_trigger": true},
+    {"query": "Audit our sponsor bank integration and KYC flow", "should_trigger": true},
+    {"query": "Is it legal to hold user balances in our own bank account?", "should_trigger": true},
+    {"query": "Our model declines loan applicants. What do we owe them?", "should_trigger": true},
+    {"query": "Security review of our payments app", "should_trigger": true},
+    {"query": "Refactor this React component to use hooks", "should_trigger": false},
+    {"query": "Write a Stripe Checkout integration for my store", "should_trigger": false},
+    {"query": "What's the capital of Kenya?", "should_trigger": false},
+    {"query": "Fix the failing unit test in utils.py", "should_trigger": false},
+    {"query": "Explain how double-entry bookkeeping works", "should_trigger": false}
+  ]
+}

@@ -1,0 +1,235 @@
+{
+  "schema": "fintech-doctor/report@1",
+  "patient": "example-wallet (fictional)",
+  "verdict": "PRIORITY REVIEW",
+  "summary": "Acme Pay is holding customer money in its own account and moving it between users, which looks like money transmission without a licence or a bank partner on paper. That's the one to take to a lawyer this week. The rest are fixable in a sprint: route every dispute into one queue, stop the settings page returning full account records, and redact what goes to the support bot.",
+  "mode": "LIVE",
+  "stack": [
+    "Next.js",
+    "Prisma",
+    "Postgres",
+    "Stripe",
+    "Plaid",
+    "OpenAI"
+  ],
+  "scanned": {
+    "files": 214,
+    "date": "2026-11-19",
+    "coverage": "complete"
+  },
+  "healthy": [
+    {
+      "text": "Card entry uses Stripe Payment Element; no card numbers reach the server",
+      "where": "src/app/checkout/page.tsx:31",
+      "fd": "FD-19"
+    },
+    {
+      "text": "Every Prisma query in `/api/accounts` is scoped by `session.user.id`",
+      "where": "src/app/api/accounts/route.ts:18",
+      "fd": "FD-34"
+    },
+    {
+      "text": "Stripe webhook verifies the signature on the raw body before acting",
+      "where": "src/app/api/webhooks/stripe/route.ts:9",
+      "fd": "FD-18"
+    }
+  ],
+  "findings": [
+    {
+      "n": 1,
+      "tier": "red",
+      "fd": "FD-09",
+      "title": "Unlicensed money transmission",
+      "problem": "Users hold a withdrawable `balance` and send money to each other, and the funds sit in the company's own operating account.",
+      "where": [
+        "prisma/schema.prisma:22",
+        "src/app/api/transfer/route.ts:40"
+      ],
+      "law": "18 U.S.C. § 1960 (unlicensed money transmitting business) and state money transmitter laws; FinCEN MSB registration (31 CFR 1022.380). Applicability depends on who holds the funds; requires legal review.",
+      "fix": "Move custody to a sponsor bank FBO account or a licensed processor before real funds flow.",
+      "owner": "founder",
+      "page": "/api/transfer",
+      "shown": true,
+      "plain": "You're acting like a bank without a bank's licence; regulators treat that as a crime, not a paperwork gap."
+    },
+    {
+      "n": 2,
+      "tier": "orange",
+      "fd": "FD-03",
+      "title": "Marketing claims you can't back up",
+      "problem": "Landing page says \"Get up to $500 instantly\"; the advance logic caps new users at $50 and no data shows how many reach $500.",
+      "where": [
+        "src/app/page.tsx:14",
+        "src/lib/advance.ts:7"
+      ],
+      "law": "FTC Act § 5 (15 U.S.C. § 45) deception and the FTC substantiation policy; CFPA UDAAP (12 U.S.C. §§ 5531, 5536). Amounts unverified.",
+      "fix": "Advertise what most users get, or add a claims register with the query that proves \"up to $500\".",
+      "owner": "founder",
+      "page": "/",
+      "shown": true,
+      "plain": "A marketing line promises something the product can't prove, and that's the easiest thing for a regulator to cite."
+    },
+    {
+      "n": 3,
+      "tier": "orange",
+      "fd": "FD-04",
+      "title": "Disputes don't reach a case from every channel",
+      "problem": "The in-app button creates a `Dispute`, but the support inbox handler closes tickets that say \"unauthorized\" without creating one.",
+      "where": [
+        "src/app/api/disputes/route.ts:12",
+        "src/lib/support/inbox.ts:58"
+      ],
+      "law": "Regulation E, 12 CFR 1005.11: oral or written notice of error starts the investigation clock.",
+      "fix": "Route every channel into the `disputes` table and auto-flag support messages that read like a dispute.",
+      "owner": "engineering",
+      "page": "support inbox",
+      "shown": true,
+      "plain": "Some customer complaints about missing money never become a tracked dispute, so legal deadlines get missed silently."
+    },
+    {
+      "n": 4,
+      "tier": "orange",
+      "fd": "FD-21",
+      "title": "Customer data sent to AI or third-party APIs without controls",
+      "problem": "The support bot sends full transaction history and the user's date of birth to the LLM with no redaction.",
+      "where": [
+        "src/lib/ai/support.ts:22"
+      ],
+      "law": "GLBA Safeguards Rule, 16 CFR 314.4(f): the AI provider is a service provider you must vet, bind by contract and reassess.",
+      "fix": "Redact before the call, use zero-retention enterprise terms, and add the provider to the vendor inventory.",
+      "owner": "engineering",
+      "page": "support bot",
+      "shown": true,
+      "plain": "Customer details go to an AI vendor with nothing stripping them out first."
+    },
+    {
+      "n": 5,
+      "tier": "orange",
+      "fd": "FD-60",
+      "title": "Personal data over-exposed in a page or API response",
+      "problem": "The settings page renders the full SSN, and `/api/me` returns the whole user record to the browser.",
+      "where": [
+        "src/app/settings/page.tsx:5",
+        "src/app/api/me/route.ts:4"
+      ],
+      "page": "/settings, /api/me",
+      "law": "GLBA Safeguards Rule access controls (16 CFR 314.4(c)(1)); unauthorized acquisition can trigger state breach notices.",
+      "fix": "Mask to last-4 on screen and return an explicit field allowlist from `/api/me`.",
+      "owner": "engineering",
+      "shown": true,
+      "plain": "The settings page downloads the whole customer record, including fields the screen never shows."
+    },
+    {
+      "n": 6,
+      "tier": "yellow",
+      "fd": "FD-16",
+      "title": "Floating-point money",
+      "problem": "`User.balance` is a `Float` updated in place on every transfer.",
+      "where": [
+        "prisma/schema.prisma:22",
+        "src/app/api/transfer/route.ts:44"
+      ],
+      "law": "No statute needed: rounding drift breaks reconciliation and creates Reg E error claims (12 CFR 1005.11).",
+      "fix": "Store integer cents (`BigInt`) and do all money math in a decimal library.",
+      "owner": "engineering",
+      "page": "/api/transfer",
+      "shown": false,
+      "plain": "Money is stored as decimals that drift by fractions of a cent, so balances stop matching the bank."
+    },
+    {
+      "n": 7,
+      "tier": "yellow",
+      "fd": "FD-02",
+      "title": "No daily reconciliation against the bank",
+      "problem": "No job compares balances to the bank statement.",
+      "where": [
+        "src/jobs/ (no reconcile job)"
+      ],
+      "law": "No single statute; sponsor-bank agreements typically require it.",
+      "fix": "Reconcile daily with a break queue and an owner.",
+      "owner": "engineering",
+      "shown": false,
+      "plain": "Nobody checks daily that what you think you hold matches what the bank says you hold."
+    },
+    {
+      "n": 8,
+      "tier": "green",
+      "fd": "FD-56",
+      "title": "Testing coverage collapse",
+      "problem": "Transfer route has no failure-path tests.",
+      "where": [
+        "src/app/api/transfer/route.ts:1"
+      ],
+      "law": "No statute.",
+      "fix": "Add tests for duplicates, negatives and insufficient funds.",
+      "owner": "engineering",
+      "shown": false,
+      "plain": "Money code has almost no tests, so a small change can break payouts without anyone noticing."
+    }
+  ],
+  "exposure": {
+    "government": "Not quantified; licensing status and transfer volume unconfirmed",
+    "lawsuit": "Not quantified; number of affected disputes unknown",
+    "criminal": "Requires legal review — #1",
+    "direct": "Rounding drift on every transfer; amount unknown",
+    "known_unknown": "Known: funds held in company account (`src/lib/bank.ts:9`). Unknown: states served, users, days live."
+  },
+  "total_you_owe": {
+    "items": "None supplied",
+    "total": "Not established from available evidence",
+    "completeness": "Not applicable",
+    "as_of": "2026-11-19 · example-wallet (fictional)",
+    "excluded": "Potential fines and private claims"
+  },
+  "prescription": [
+    {
+      "bucket": "TODAY",
+      "action": "Pause live transfers until a licensed partner holds the funds.",
+      "fixes": [
+        1
+      ]
+    },
+    {
+      "bucket": "TODAY",
+      "action": "Change \"up to $500 instantly\" to the amount most new users actually get.",
+      "fixes": [
+        2
+      ]
+    },
+    {
+      "bucket": "THIS WEEK",
+      "action": "Send every support message that mentions an unauthorized charge into the dispute flow.",
+      "fixes": [
+        3
+      ]
+    },
+    {
+      "bucket": "THIS WEEK",
+      "action": "Redact personal data before LLM calls; mask SSNs and allowlist fields in `/api/me`.",
+      "fixes": [
+        4,
+        5
+      ]
+    },
+    {
+      "bucket": "BEFORE YOU SCALE",
+      "action": "Move money to integer cents and add a daily reconciliation job.",
+      "fixes": [
+        6,
+        7
+      ]
+    }
+  ],
+  "sources": [
+    {
+      "title": "18 U.S.C. § 1960 (Cornell LII)",
+      "url": "https://www.law.cornell.edu/uscode/text/18/1960",
+      "checked": "2026-11-19"
+    },
+    {
+      "title": "12 CFR 1005.11 (CFPB Regulation E)",
+      "url": "https://www.consumerfinance.gov/rules-policy/regulations/1005/11/",
+      "checked": "2026-11-19"
+    }
+  ]
+}

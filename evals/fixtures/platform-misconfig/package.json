@@ -1,0 +1,1 @@
+{"name":"platform-misconfig","dependencies":{"next":"15.0.0","stripe":"17.0.0","react-plaid-link":"3.0.0","@supabase/supabase-js":"2.0.0","@sentry/nextjs":"8.0.0","twilio":"5.0.0"}}

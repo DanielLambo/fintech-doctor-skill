@@ -1,0 +1,14 @@
+model LedgerEntry {
+  id           String @id
+  accountId    String
+  amountCents  BigInt
+  direction    String
+  journalId    String
+}
+model Dispute {
+  id         String   @id
+  channel    String
+  noticeAt   DateTime
+  dueAt      DateTime
+  provisionalCreditAt DateTime?
+}
