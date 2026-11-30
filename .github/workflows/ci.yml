@@ -11,16 +11,21 @@ permissions:
 
 jobs:
   test:
-    runs-on: ubuntu-latest
+    # The skill claims Python 3.9+ and standard library only. Prove both ends.
+    # 3.9 needs an older runner image; newer Ubuntu no longer ships it.
+    runs-on: ${{ matrix.os }}
     strategy:
       fail-fast: false
       matrix:
-        # The skill claims Python 3.9+ and standard library only. Prove both ends.
-        python-version: ["3.9", "3.13"]
+        include:
+          - python-version: "3.9"
+            os: ubuntu-22.04
+          - python-version: "3.13"
+            os: ubuntu-latest
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v5
 
-      - uses: actions/setup-python@v5
+      - uses: actions/setup-python@v6
         with:
           python-version: ${{ matrix.python-version }}
 
@@ -91,7 +96,7 @@ jobs:
   docs:
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v5
 
       - name: Documented files exist and versions agree
         run: |
