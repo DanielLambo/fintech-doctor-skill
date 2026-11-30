@@ -32,4 +32,4 @@ Penalty amounts and rule status are quoted only after checking a current authori
 
 ## Reporting
 
-Found a security issue in the skill itself? Email Blaze Group rather than opening a public issue.
+Found a security issue in the skill itself? Email daniellambo77@gmail.com (Daniel Lambo, Technical Consultant, Blaze Group) rather than opening a public issue. Please allow a few days for a first response.
