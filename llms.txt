@@ -1,0 +1,51 @@
+# Fintech Doctor by Blaze — install instructions for AI agents
+
+You are an AI coding agent. The user asked you to install Fintech Doctor,
+a read-only fintech compliance scanner packaged as an Agent Skill
+(https://agentskills.io/). Follow these steps exactly.
+
+## 1. Pick the skill directory for the agent you are
+
+- Claude Code      -> ~/.claude/skills/
+- Cursor           -> ~/.cursor/skills/
+- OpenAI Codex     -> ~/.codex/skills/
+- OpenCode         -> ~/.config/opencode/skills/
+- Anything else    -> ask the user where they keep agent skills.
+
+The destination folder name MUST be exactly `fintech-doctor` —
+the skill will not trigger under any other name.
+
+## 2. Install (or update)
+
+If the destination does not exist:
+
+    git clone https://github.com/DanielLambo/fintech-doctor-skill.git <skills-dir>/fintech-doctor
+
+If it already exists, update it instead:
+
+    git -C <skills-dir>/fintech-doctor pull
+
+If git is unavailable, download and unpack
+https://github.com/DanielLambo/fintech-doctor-skill/archive/refs/heads/main.tar.gz
+so that SKILL.md sits directly inside <skills-dir>/fintech-doctor/.
+
+## 3. Verify
+
+- `<skills-dir>/fintech-doctor/SKILL.md` exists.
+- `python3 --version` is 3.9 or newer (standard library only — install nothing).
+- Smoke test: `python3 <skills-dir>/fintech-doctor/scripts/fd.py FD-01`
+  should print a check reference, with no errors.
+
+## 4. Tell the user
+
+Confirm it is installed, then tell them, in your own words:
+
+- Trigger it with phrases like "run the doctor", "is this legal?",
+  "dashboard", or "evidence pack" while inside a fintech codebase.
+- On a monorepo, point it at the folder that moves money:
+  "run the doctor on apps/payments".
+- It is read-only: it never edits their code, makes no network calls,
+  and sends no telemetry. The scanner is pure Python and costs zero tokens.
+- It produces engineering triage, not legal advice.
+
+Do not run an exam now unless the user asks for one.

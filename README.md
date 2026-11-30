@@ -10,7 +10,13 @@ Fintech Doctor reads your repository, finds where the code is likely to break fi
 
 ## Install
 
-Python 3.9+, standard library only — nothing to install. The folder name must be `fintech-doctor`:
+Paste this into your agent — Claude Code, Cursor, Codex or OpenCode — and it installs itself:
+
+```text
+Install Fintech Doctor for me by reading https://raw.githubusercontent.com/DanielLambo/fintech-doctor-skill/main/llms.txt
+```
+
+Or by hand (Python 3.9+, standard library only — the folder name must be `fintech-doctor`):
 
 ```bash
 git clone https://github.com/DanielLambo/fintech-doctor-skill.git \
