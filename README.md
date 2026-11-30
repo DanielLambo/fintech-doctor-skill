@@ -36,6 +36,16 @@ Built as an [Agent Skill](https://agentskills.io/). Claude Code triggers it auto
 
 It triages first — real money? real personal data? live? A sandbox project gets a pre-launch checklist instead of findings. Checks carry stable IDs (`FD-01`–`FD-68`, `FD-H*` health, `FD-E*` EU) that are never renumbered.
 
+## Large codebases & monorepos
+
+Point the exam at the folder that actually moves money, not the repo root:
+
+```
+run the doctor on apps/payments
+```
+
+Each target gets its own exam and dashboard, so a monorepo becomes a series of small, focused reviews. Tokens scale with findings, not repo size: the scanner is pure Python and free at any size, and the agent only reads ~30 lines of context around each candidate it verifies. If `scan.py` exits 2, coverage was incomplete — narrow the target and run again.
+
 ## The dashboard
 
 One self-contained HTML file in `~/fintech-doctor-reports/` — no server, no npm, no account. Styles, fonts and your logo are inlined under a strict hash-pinned CSP. Email it, hand it to counsel, print it to PDF.
