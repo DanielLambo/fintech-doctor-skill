@@ -2,7 +2,11 @@
 
 **Fintech compliance scanner for AI coding agents** — regulatory risk review for fintech codebases, including AI-built ones.
 
-Fintech Doctor reads your repository, finds where the code is likely to break financial regulation, and proves every finding with `file:line` evidence, the statute behind it, and a concrete fix. Read-only by design: it never edits code unless you ask.
+<img src="https://img.shields.io/badge/python-3.9%2B%2C%20stdlib%20only-3776AB?style=flat-square" alt="Python 3.9+, standard library only"> <img src="https://img.shields.io/badge/works%20with-Claude%20Code%20·%20Cursor%20·%20Codex%20·%20OpenCode-7C3AED?style=flat-square" alt="Works with Claude Code, Cursor, Codex and OpenCode"> <img src="https://img.shields.io/badge/checks-68%20%2B%20health%20%2B%20EU-2E7D32?style=flat-square" alt="68 checks plus health and EU catalogs"> <img src="https://img.shields.io/badge/read--only-never%20edits%20code-555?style=flat-square" alt="Read-only: never edits code">
+
+[Install](#install) · [Use it](#use-it) · [Dashboard](#the-dashboard) · [What it checks](#what-it-checks) · [Privacy](#private-by-design) · [License](#license)
+
+Fintech Doctor reads your repository, finds where the code is likely to break financial regulation, and proves every finding with `file:line` evidence, the statute behind it, and a concrete fix.
 
 ![The Fintech Doctor dashboard in dark mode: a filterable findings list beside a detail pane showing the plain-English explanation, what's wrong, the file:line evidence and the governing law](docs/dashboard.png)
 
@@ -10,57 +14,53 @@ Fintech Doctor reads your repository, finds where the code is likely to break fi
 
 ## Install
 
-Paste this into your agent — Claude Code, Cursor, Codex or OpenCode — and it installs itself:
+Paste this into your agent and it installs itself:
 
 ```text
 Install Fintech Doctor for me by reading https://raw.githubusercontent.com/DanielLambo/fintech-doctor-skill/main/llms.txt
 ```
 
-Or by hand (Python 3.9+, standard library only — the folder name must be `fintech-doctor`):
+Or by hand (the folder name must be `fintech-doctor`):
 
 ```bash
 git clone https://github.com/DanielLambo/fintech-doctor-skill.git \
   ~/.claude/skills/fintech-doctor
 ```
 
-Built as an [Agent Skill](https://agentskills.io/). Claude Code triggers it automatically; for other agents, clone into their skill directory, or just point them at `SKILL.md` and ask them to run the doctor.
+Built as an [Agent Skill](https://agentskills.io/): Claude Code uses `~/.claude/skills/`, Cursor `~/.cursor/skills/`, Codex `~/.codex/skills/`, OpenCode `~/.config/opencode/skills/`. Any other agent: point it at `SKILL.md` and ask it to run the doctor.
 
-| Agent | Skill directory |
+## Use it
+
+Open your fintech project in your agent and say:
+
+| Say | You get |
 |---|---|
-| Claude Code | `~/.claude/skills/` |
-| Cursor | `~/.cursor/skills/` |
-| OpenAI Codex | `~/.codex/skills/` |
-| OpenCode | `~/.config/opencode/skills/` |
+| `run the doctor` | Full exam: scan, verify in context, graded report |
+| `is this legal?` | Pre-launch review, answered in founder terms |
+| `dashboard` | The page above, built from your exam |
+| `evidence pack` | Sponsor-bank due-diligence folder, PCI DSS v4.0 / SOC 2 mapped, with six policy drafts |
+| `how do I fix #2` | The fix recipe for one finding, in your file names |
+| `premortem` | Ten evidence-backed questions on how this company dies |
+| `accept this risk` | Logged decision with owner and review date; shows in the dashboard |
 
-## Use when
+It triages first — real money? real personal data? live? A sandbox project gets a pre-launch checklist instead of findings. Check IDs (`FD-01`–`FD-68`, `FD-H*`, `FD-E*`) are stable and never renumbered.
 
-- `run the doctor` — full exam: scan, verify in context, graded report
-- `is this legal?` / `will I get fined for this?` — pre-launch review in founder terms
-- `dashboard` — the page above, built from your exam
-- `evidence pack` — sponsor-bank due-diligence folder, PCI DSS v4.0 / SOC 2 mapped
-- `how do I fix #2` · `full report` · `premortem` · `accept this risk`
-
-It triages first — real money? real personal data? live? A sandbox project gets a pre-launch checklist instead of findings. Checks carry stable IDs (`FD-01`–`FD-68`, `FD-H*` health, `FD-E*` EU) that are never renumbered.
-
-## Large codebases & monorepos
-
-Point the exam at the folder that actually moves money, not the repo root:
-
-```
-run the doctor on apps/payments
-```
-
-Each target gets its own exam and dashboard, so a monorepo becomes a series of small, focused reviews. Tokens scale with findings, not repo size: the scanner is pure Python and free at any size, and the agent only reads ~30 lines of context around each candidate it verifies. If `scan.py` exits 2, coverage was incomplete — narrow the target and run again.
+**Large codebase or monorepo?** Point it at the folder that moves money — `run the doctor on apps/payments` — and each target gets its own exam. Tokens scale with findings, not repo size: the scanner is pure Python and free at any size, and the agent reads only ~30 lines around each candidate. `scan.py` exiting 2 means incomplete coverage: narrow the target and rerun.
 
 ## The dashboard
 
-One self-contained HTML file in `~/fintech-doctor-reports/` — no server, no npm, no account. Styles, fonts and your logo are inlined under a strict hash-pinned CSP. Email it, hand it to counsel, print it to PDF.
+One self-contained HTML file in `~/fintech-doctor-reports/` — no server, no npm, no account. Styles, fonts and your logo are inlined under a strict hash-pinned CSP, so you can email it, hand it to counsel, or print it to PDF.
 
-Findings with fixes and plain-English business impact · a founder-facing doctor's note · PCI DSS v4.0 and SOC 2 readiness · pre-mortem · accepted-risk decisions with owners · a health sparkline across scans · a ⚙ settings panel (dark mode, default tab, density — saved in the viewer's browser). Brand colour and logo are picked up from your project automatically.
+- Findings with fixes and a plain-English line on what each means for the business
+- A founder-facing doctor's note: what matters most, what to do this week
+- PCI DSS v4.0 and SOC 2 readiness · pre-mortem score · accepted-risk log with owners
+- Health sparkline across scans, so progress is visible
+- ⚙ Settings panel — dark mode, default tab, density — saved in the viewer's browser
+- Your brand colour and logo, picked up from the project automatically
 
 ## Without an agent
 
-The scanner is a metal detector, not a verdict: pure Python, runs locally, zero tokens at any repo size. The AI is only needed to verify candidates into findings.
+The scanner is a metal detector, not a verdict: pure Python, runs locally, zero tokens. The AI is only needed to verify candidates into findings.
 
 ```bash
 python3 scripts/scan.py <repo>                  # candidate digest · --json · exit 2 = incomplete
@@ -69,13 +69,14 @@ python3 scripts/evidence.py <repo> --out <dir>  # evidence pack + six policy dra
 python3 scripts/fdcli.py                        # interactive terminal app
 ```
 
-## Coverage
+## What it checks
 
-**US:** money transmission · sponsor banks · UDAAP · Reg E, Z and DD · ROSCA · FDIC claims · TILA and earned-wage access · OFAC · BSA/AML and tipping-off · ECOA and AI credit · FCRA · GLBA · PCI DSS · E-SIGN · state regimes.
-
-**EU:** PSD2 SCA · GDPR, including erasure against AML retention · DORA · MiCA · AMLD · the AI Act.
-
-**Engineering & platforms:** ledger integrity · integer-cent money · idempotency · maker-checker · audit logs · webhook verification · secrets · rate limiting — across Stripe, Plaid, Supabase, Cloudflare, Vercel, Firebase, AWS, BaaS, KYC vendors and LLM integrations. HIPAA activates only on health signals.
+| Area | Coverage |
+|---|---|
+| **US regulation** | Money transmission · sponsor banks · UDAAP · Reg E, Z, DD · ROSCA · FDIC claims · TILA & earned-wage access · OFAC · BSA/AML & tipping-off · ECOA & AI credit · FCRA · GLBA · PCI DSS · E-SIGN · state regimes |
+| **EU regulation** | PSD2 SCA · GDPR (incl. erasure vs AML retention) · DORA · MiCA · AMLD · AI Act |
+| **Engineering** | Ledger integrity · integer-cent money · idempotency · maker-checker · audit logs · webhook verification · secrets · rate limiting |
+| **Platforms** | Stripe, Plaid, Supabase, Cloudflare, Vercel, Firebase, AWS, BaaS, KYC vendors, LLM integrations · HIPAA activates only on health signals |
 
 ## Private by design
 
