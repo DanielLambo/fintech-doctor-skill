@@ -61,7 +61,7 @@ It triages first — does real money move, is real personal data involved, are y
 
 ## 📊 The dashboard
 
-![The Fintech Doctor dashboard: a filterable findings list beside a detail pane showing the plain-English explanation, what's wrong, the file:line evidence and the governing law](docs/dashboard.png)
+![The Fintech Doctor dashboard in dark mode: a filterable findings list beside a detail pane showing the plain-English explanation, what's wrong, the file:line evidence and the governing law](docs/dashboard.png)
 
 <sub>Example exam on a fictional company, from `examples/sample-findings.json`.</sub>
 
@@ -75,6 +75,7 @@ No server, no npm, no build, no account. CSS, JavaScript, fonts and your logo ar
 - **Pre-mortem** — the ten most plausible failure paths for your product
 - **Decisions** — risks you accepted or ruled out, with owner and review date
 - **History** — a sparkline showing whether you are getting healthier across scans
+- **Settings** (⚙ or `g`) — light/dark/system theme, default tab, scan-lead visibility and row density, remembered per browser
 
 ```bash
 python3 scripts/progress.py show <repo> --company "Acme Pay" --open

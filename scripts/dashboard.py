@@ -7,6 +7,7 @@ the Content-Security-Policy and the page makes no network requests.
 from __future__ import annotations
 
 import base64
+import colorsys
 import hashlib
 import html
 import importlib.util
@@ -19,6 +20,34 @@ HERE = Path(__file__).resolve().parent
 _spec = importlib.util.spec_from_file_location("fd_core_dash", HERE / "fdcore.py")
 core = importlib.util.module_from_spec(_spec)
 _spec.loader.exec_module(core)
+
+
+DARK_BG = (0x14, 0x17, 0x15)
+
+
+def _lum(rgb) -> float:
+    def ch(v):
+        v /= 255
+        return v / 12.92 if v <= 0.03928 else ((v + 0.055) / 1.055) ** 2.4
+    r, g, b = rgb
+    return 0.2126 * ch(r) + 0.7152 * ch(g) + 0.0722 * ch(b)
+
+
+def dark_accent(hx: str, fallback: str = "#8FBF9F") -> str:
+    """Lift a brand colour until it clears 4.5:1 on the dark background, keeping its hue."""
+    try:
+        rgb = tuple(int(hx[i:i + 2], 16) for i in (1, 3, 5))
+    except ValueError:
+        return fallback
+    h, l, s = colorsys.rgb_to_hls(*(v / 255 for v in rgb))
+    s = min(s, 0.60)
+    for _ in range(40):
+        cand = tuple(round(v * 255) for v in colorsys.hls_to_rgb(h, l, s))
+        hi, lo = sorted((_lum(cand), _lum(DARK_BG)), reverse=True)
+        if (hi + 0.05) / (lo + 0.05) >= 4.5:
+            return "#" + "".join(f"{v:02X}" for v in cand)
+        l = min(1.0, l + 0.025)
+    return fallback
 
 
 def nice(ts: str) -> str:
@@ -194,6 +223,19 @@ def font_css() -> str:
 CSS = """
 :root{--accent:#1F3328;--accent-soft:#E2E4DC;--bg:#F7F4EC;--card:#FFFDF7;--ink:#1F3328;--soft:#5B675F;--mute:#646D66;--chk:#848C84;--seen:#5F7568;--line:#DCD5C4;--faint:#EEE8DB;--red:#A63A2C;--amber:#8C6413;
 --serif:'FD Serif',Charter,'Iowan Old Style',Georgia,serif;--sans:'FD Sans','Helvetica Neue',Arial,sans-serif;--mono:'FD Mono',ui-monospace,Menlo,monospace}
+html[data-theme=dark]{--accent:#8FBF9F;--accent-soft:#2A3330;--bg:#141715;--card:#1C201D;--ink:#E8E6DD;--soft:#A8B0A8;--mute:#99A099;--chk:#6B736C;--seen:#9FB5A6;--line:#2E332F;--faint:#222723;--red:#E8897A;--amber:#D9A441}
+html[data-theme=dark] img[alt$="logo"]{filter:brightness(0) invert(1);opacity:.9}
+html[data-compact="1"] .row{padding:7px 8px}
+html[data-compact="1"] .rmeta{display:none}
+html[data-compact="1"] .figs b{font-size:30px}
+.cfgbtn{margin-left:10px;align-self:center;background:none;border:1px solid var(--line);border-radius:4px;color:var(--soft);cursor:pointer;padding:2px 8px;line-height:1.5;font-size:13px}
+.cfgbtn:hover,.cfgbtn[aria-expanded=true]{color:var(--ink);border-color:var(--chk)}
+.cfg{position:fixed;right:20px;bottom:20px;z-index:11;background:var(--card);border:1px solid var(--line);box-shadow:0 8px 30px rgba(0,0,0,.18);padding:16px 20px;font-size:13.5px;display:none;min-width:290px}
+.cfg.on{display:block}.cfg h4{margin:0 0 10px;font-size:13px}
+.cfg label{display:flex;justify-content:space-between;align-items:center;gap:16px;padding:5px 0}
+.cfg select{background:var(--card);border:1px solid var(--line);border-radius:3px;padding:2px 4px}
+.cfg .foot{margin-top:10px;padding-top:9px;border-top:1px solid var(--line);display:flex;justify-content:space-between;align-items:center;color:var(--mute);font-size:12px}
+.cfg .foot button{background:none;border:none;color:var(--accent);cursor:pointer;padding:0;font-size:12px;text-decoration:underline}
 *{box-sizing:border-box}html{-webkit-text-size-adjust:100%}
 body{margin:0;background:var(--bg);color:var(--ink);font:400 15px/1.6 var(--sans);font-feature-settings:"kern","liga";-webkit-font-smoothing:antialiased;text-rendering:optimizeLegibility}
 button,input,select{font:inherit;color:inherit}
@@ -285,7 +327,14 @@ footer{margin-top:14px;padding-top:12px;border-top:1px solid var(--line);display
 .notes{list-style:none;padding:0;margin:0}.notes li{display:grid;grid-template-columns:90px 1fr;gap:16px;padding:12px 0;border-top:1px solid var(--line)}.notes span{font-size:13px;color:var(--soft)}.notes p{margin:0;font:400 15.5px/1.55 var(--serif)}
 .priv{margin:56px 0 0;padding:14px 16px;border:1px solid var(--line);background:var(--card);font-size:13px;color:var(--soft);max-width:760px}.priv b{color:var(--ink)}
 @media (max-width:820px){.wrap{padding:24px 18px 56px}h1{font-size:32px}.split,.two{grid-template-columns:1fr}.detail{position:static}.rules button{grid-template-columns:1fr;gap:4px}.rc{text-align:left}.figs{grid-template-columns:repeat(3,1fr)}.figs div{padding:12px 8px 12px 0}.figs div+div{padding-left:10px}.figs b{font-size:30px}.figs span{font-size:12px}nav .hint{display:none!important}.cols,.fw{grid-template-columns:1fr}.pm{grid-template-columns:repeat(2,1fr)}.area summary{grid-template-columns:1fr}}
-@media print{nav,.tools{display:none}.panel{display:block!important;break-before:page}.detail{position:static}body{background:#fff}}
+@media print{nav,.tools,.cfg,.cfgbtn{display:none}html[data-theme=dark]{--accent:#1F3328;--accent-soft:#E2E4DC;--bg:#FFF;--card:#FFF;--ink:#1F3328;--soft:#5B675F;--mute:#646D66;--chk:#848C84;--seen:#5F7568;--line:#DCD5C4;--faint:#EEE8DB;--red:#A63A2C;--amber:#8C6413}.panel{display:block!important;break-before:page}.detail{position:static}body{background:#fff}}
+"""
+
+BOOT = r"""
+(function(){try{var c=JSON.parse(localStorage.getItem(%KEY%)||'{}');
+var t=c.theme||'system';
+if(t==='system')t=(window.matchMedia&&window.matchMedia('(prefers-color-scheme:dark)').matches)?'dark':'light';
+var r=document.documentElement;r.setAttribute('data-theme',t);r.setAttribute('data-compact',c.compact?'1':'0');}catch(e){}})();
 """
 
 JS = r"""
@@ -293,7 +342,7 @@ JS = r"""
 var D=JSON.parse(document.getElementById('data').textContent);
 function el(t,c,x){var e=document.createElement(t);if(c)e.className=c;if(x!=null)e.textContent=x;return e;}
 function $(s){return document.querySelector(s);}
-var tabs=[].slice.call(document.querySelectorAll('nav button'));
+var tabs=[].slice.call(document.querySelectorAll('nav button[data-tab]'));
 var cur='overview';
 function show(id,fd,push){if(!document.getElementById('tab-'+id))id='overview';cur=id;
  tabs.forEach(function(b){var on=b.dataset.tab===id;b.setAttribute('aria-selected',on);b.tabIndex=on?0:-1;document.getElementById('tab-'+b.dataset.tab).classList.toggle('on',on);});
@@ -301,7 +350,21 @@ function show(id,fd,push){if(!document.getElementById('tab-'+id))id='overview';c
  if(location.hash!==h){try{history[push?'pushState':'replaceState'](null,'',h);}catch(e){}}}
 tabs.forEach(function(b,i){b.addEventListener('click',function(){show(b.dataset.tab,null,true);});
  b.addEventListener('keydown',function(e){var k=e.key==='ArrowRight'?1:e.key==='ArrowLeft'?-1:0;if(!k)return;e.preventDefault();var n=tabs[(i+k+tabs.length)%tabs.length];n.focus();show(n.dataset.tab,null,true);});});
-var F={sev:'all',owner:'all',rule:'all',q:'',leads:false};
+var CFGK=D.cfgKey||'fd.cfg';
+var CFGD={theme:'system',tab:'overview',leads:false,compact:false};
+var CFG={};for(var _k in CFGD)CFG[_k]=CFGD[_k];
+try{var _raw=localStorage.getItem(CFGK);if(_raw){var _p=JSON.parse(_raw);
+ if(_p&&typeof _p==='object'){for(var _j in CFGD)if(typeof _p[_j]===typeof CFGD[_j])CFG[_j]=_p[_j];}}}catch(e){}
+if(!document.getElementById('tab-'+CFG.tab))CFG.tab=CFGD.tab;
+function saveCfg(){try{localStorage.setItem(CFGK,JSON.stringify(CFG));}catch(e){}}
+var MQ=window.matchMedia?window.matchMedia('(prefers-color-scheme:dark)'):null;
+function applyCfg(){
+ var th=CFG.theme==='system'?((MQ&&MQ.matches)?'dark':'light'):CFG.theme;
+ document.documentElement.setAttribute('data-theme',th);
+ document.documentElement.setAttribute('data-compact',CFG.compact?'1':'0');}
+if(MQ&&MQ.addEventListener)MQ.addEventListener('change',function(){if(CFG.theme==='system')applyCfg();});
+applyCfg();
+var F={sev:'all',owner:'all',rule:'all',q:'',leads:!!CFG.leads};
 var list=$('#flist'),det=$('#fdetail');
 function sevClass(t){return ['red','orange','yellow','green'].indexOf(t)>=0?t:'';}
 function rows(){
@@ -330,7 +393,7 @@ function openFinding(fd){F.sev='all';F.rule='all';F.q='';F.owner='all';$('#q').v
  [].forEach.call(document.querySelectorAll('#sev button'),function(x){x.setAttribute('aria-pressed',x.dataset.v==='all');});
  if(!D.findings.some(function(f){return f.fd===fd;})&&D.leads.some(function(l){return l.fd===fd;})){F.leads=true;var lt=$('#leads');if(lt)lt.checked=true;}
  picked=fd;show('findings',fd,true);render();var li=list.querySelector('[data-fd="'+fd+'"]');if(li){li.focus({preventScroll:true});li.scrollIntoView({block:'nearest'});}}
-function route(){var h=(location.hash||'').slice(1).split('/');var tab=h[0]||'overview';
+function route(){var h=(location.hash||'').slice(1).split('/');var tab=h[0]||CFG.tab;
  if(tab==='findings'&&/^FD-[HE]?\d+$/.test(h[1]||'')){openFinding(h[1]);return;}
  show(document.getElementById('tab-'+tab)?tab:'overview',null,false);}
 window.addEventListener('popstate',route);
@@ -361,15 +424,31 @@ function pick(it,li,user){[].forEach.call(list.children,function(c){c.classList.
 $('#q').addEventListener('input',function(e){F.q=e.target.value.trim().toLowerCase();render();});
 $('#owner').addEventListener('change',function(e){F.owner=e.target.value;render();});
 $('#rule').addEventListener('change',function(e){F.rule=e.target.value;render();});
-var lt=$('#leads');if(lt)lt.addEventListener('change',function(e){F.leads=e.target.checked;render();});
+var lt=$('#leads');if(lt){lt.checked=F.leads;lt.addEventListener('change',function(e){F.leads=e.target.checked;render();});}
+var cfgBox=$('#cfg'),cfgBtn=$('#cfgbtn');
+function cfgOpen(on){if(!cfgBox)return;cfgBox.classList.toggle('on',on);cfgBtn.setAttribute('aria-expanded',on?'true':'false');
+ if(on)cfgBox.querySelector('select,input').focus();}
+function syncCfgUI(){if(!cfgBox)return;$('#c-theme').value=CFG.theme;$('#c-tab').value=CFG.tab;
+ $('#c-leads').checked=!!CFG.leads;$('#c-compact').checked=!!CFG.compact;}
+if(cfgBtn){cfgBtn.addEventListener('click',function(){cfgOpen(!cfgBox.classList.contains('on'));});
+ $('#c-theme').addEventListener('change',function(e){CFG.theme=e.target.value;applyCfg();saveCfg();});
+ $('#c-tab').addEventListener('change',function(e){CFG.tab=e.target.value;saveCfg();});
+ $('#c-leads').addEventListener('change',function(e){CFG.leads=e.target.checked;saveCfg();
+  F.leads=CFG.leads;if(lt)lt.checked=CFG.leads;render();});
+ $('#c-compact').addEventListener('change',function(e){CFG.compact=e.target.checked;applyCfg();saveCfg();});
+ $('#c-reset').addEventListener('click',function(){for(var k in CFGD)CFG[k]=CFGD[k];
+  try{localStorage.removeItem(CFGK);}catch(e){}applyCfg();syncCfgUI();
+  F.leads=CFG.leads;if(lt)lt.checked=CFG.leads;render();});
+ syncCfgUI();}
 [].forEach.call(document.querySelectorAll('[data-rule]'),function(b){b.addEventListener('click',function(){F.rule=b.dataset.rule;$('#rule').value=F.rule;F.sev='all';show('findings');render();});});
 [].forEach.call(document.querySelectorAll('[data-open]'),function(b){b.tabIndex=0;b.setAttribute('role','link');
  b.addEventListener('click',function(){openFinding(b.dataset.open);});b.addEventListener('keydown',function(e){if(e.key==='Enter')openFinding(b.dataset.open);});});
 var keys=$('#keys');
 document.addEventListener('keydown',function(e){var tag=(e.target.tagName||'').toLowerCase();
- if(e.key==='Escape'){keys.classList.remove('on');if(tag==='input')e.target.blur();return;}
+ if(e.key==='Escape'){keys.classList.remove('on');cfgOpen(false);if(tag==='input')e.target.blur();return;}
  if(tag==='input'||tag==='select'||tag==='textarea'||e.metaKey||e.ctrlKey||e.altKey)return;
  if(e.key==='?'){keys.classList.toggle('on');return;}
+ if(e.key==='g'){cfgOpen(!cfgBox.classList.contains('on'));return;}
  if(/^[1-5]$/.test(e.key)){var b=tabs[+e.key-1];if(b){show(b.dataset.tab,null,true);b.focus();}return;}
  if(e.key==='/'){e.preventDefault();show('findings',null,true);$('#q').focus();return;}
  if((e.key==='j'||e.key==='k')&&cur==='findings'){var items=[].filter.call(list.children,function(c){return c.dataset&&c.dataset.fd;});
@@ -384,8 +463,13 @@ def render(company: str, hist: list[dict], decisions_raw: list[dict], theme: dic
     d = build(company, hist, decisions_raw)
     e = lambda s: html.escape(str(s), quote=True)
     hd = d["head"]
+    cfg_key = "fd.cfg." + (re.sub(r"[^a-z0-9]+", "-", company.lower()).strip("-") or "dashboard")
+    d["cfgKey"] = cfg_key
     js = JS.strip()
     sha = base64.b64encode(hashlib.sha256(js.encode()).digest()).decode()
+    # Runs in <head> so a saved dark theme is applied before the first paint, with no flash.
+    boot = (BOOT.strip().replace("%KEY%", json.dumps(cfg_key)))
+    bsha = base64.b64encode(hashlib.sha256(boot.encode()).digest()).decode()
     # Escape every markup character so nothing in the data can start or end a tag (OWASP JSON-in-HTML).
     data = (json.dumps(d, separators=(",", ":")).replace("<", "\\u003c").replace(">", "\\u003e")
             .replace("&", "\\u0026").replace("\u2028", "\\u2028").replace("\u2029", "\\u2029"))
@@ -408,15 +492,17 @@ def render(company: str, hist: list[dict], decisions_raw: list[dict], theme: dic
     th = theme or {}
     theme_css = ""
     if re.fullmatch(r"#[0-9A-Fa-f]{6}", th.get("accent") or "") and re.fullmatch(r"#[0-9A-Fa-f]{6}", th.get("accent_soft") or ""):
-        theme_css = f":root{{--accent:{th['accent']};--accent-soft:{th['accent_soft']}}}"
+        theme_css = (f":root{{--accent:{th['accent']};--accent-soft:{th['accent_soft']}}}"
+                     f"html[data-theme=dark]{{--accent:{dark_accent(th['accent'])}}}")
     if not str(th.get("logo") or "").startswith(("data:image/svg+xml;base64,", "data:image/png;base64,", "data:image/webp;base64,")):
         th = {**th, "logo": None}
     o = []
     a = o.append
     a('<!DOCTYPE html><html lang="en"><head><meta charset="utf-8">')
-    a(f"<meta http-equiv=\"Content-Security-Policy\" content=\"default-src 'none'; style-src 'unsafe-inline'; font-src data:; img-src data:; script-src 'sha256-{sha}'\">")
+    a(f"<meta http-equiv=\"Content-Security-Policy\" content=\"default-src 'none'; style-src 'unsafe-inline'; font-src data:; img-src data:; script-src 'sha256-{sha}' 'sha256-{bsha}'\">")
     a('<meta name="viewport" content="width=device-width,initial-scale=1"><meta name="referrer" content="no-referrer">')
-    a(f"<title>{e(company)} · Compliance</title><style>{font_css()}{CSS}{theme_css}</style></head><body><div class=\"wrap\">")
+    a(f"<title>{e(company)} · Compliance</title><style>{font_css()}{CSS}{theme_css}</style>")
+    a(f"<script>{boot}</script></head><body><div class=\"wrap\">")
     logo = f'<img src="{e(th["logo"])}" alt="{e(company)} logo">' if th.get("logo") else ""
     a(f'<div class="top"><span class="brand">{logo}<span class="k">Compliance</span></span><span class="k">Last exam {e(d["last"])}</span></div>')
     a(f"<h1>{e(company)} compliance</h1><p class=\"lede\">{s}</p>")
@@ -428,10 +514,23 @@ def render(company: str, hist: list[dict], decisions_raw: list[dict], theme: dic
       f'<button data-tab="evidence" role="tab" id="t-evidence" aria-controls="tab-evidence" aria-selected="false" tabindex="-1">Evidence<small>{hd["evidence"]}%</small></button>'
       f'<button data-tab="decisions" role="tab" id="t-decisions" aria-controls="tab-decisions" aria-selected="false" tabindex="-1">Decisions<small>{len(d["decisions"])}</small></button>'
       '<button data-tab="history" role="tab" id="t-history" aria-controls="tab-history" aria-selected="false" tabindex="-1">History</button>'
-      '<span class="hint" style="margin-left:auto;align-self:center;font-size:12.5px;color:var(--soft);white-space:nowrap">Press <span class="kbd">?</span> for shortcuts</span></nav>'
+      '<span class="hint" style="margin-left:auto;align-self:center;font-size:12.5px;color:var(--soft);white-space:nowrap">Press <span class="kbd">?</span> for shortcuts</span>'
+      '<button class="cfgbtn" id="cfgbtn" type="button" aria-haspopup="dialog" aria-expanded="false" aria-controls="cfg" title="Settings (g)">\u2699 Settings</button></nav>'
       '<div class="keys" id="keys" role="dialog" aria-label="Keyboard shortcuts"><h4>Keyboard shortcuts</h4>'
       + "".join(f'<div><span>{x}</span><span class="kbd">{k}</span></div>' for k, x in
-                [("1–5", "Switch tab"), ("/", "Search findings"), ("j / k", "Next / previous finding"), ("← →", "Move between tabs"), ("Esc", "Close this")]) + '</div>')
+                [("1–5", "Switch tab"), ("/", "Search findings"), ("j / k", "Next / previous finding"), ("← →", "Move between tabs"), ("g", "Settings"), ("Esc", "Close this")]) + '</div>'
+      '<div class="cfg" id="cfg" role="dialog" aria-label="Dashboard settings"><h4>Settings</h4>'
+      '<label for="c-theme">Appearance<select id="c-theme">'
+      '<option value="system">Match system</option><option value="light">Light</option><option value="dark">Dark</option>'
+      '</select></label>'
+      '<label for="c-tab">Open on<select id="c-tab">'
+      '<option value="overview">Overview</option><option value="findings">Findings</option>'
+      '<option value="evidence">Evidence</option><option value="decisions">Decisions</option>'
+      '<option value="history">History</option></select></label>'
+      '<label for="c-leads">Show unverified scan leads<input type="checkbox" id="c-leads"></label>'
+      '<label for="c-compact">Compact rows<input type="checkbox" id="c-compact"></label>'
+      '<div class="foot"><span>Saved in this browser only</span><button type="button" id="c-reset">Reset</button></div>'
+      '</div>')
 
     # overview
     a('<section id="tab-overview" class="panel on" role="tabpanel" aria-labelledby="t-overview" tabindex="0">')
