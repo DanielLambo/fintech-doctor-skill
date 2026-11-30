@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Fintech Doctor by Blaze: first-pass scanner (FD catalog v2).
+"""Fintech Doctor by Blaze: first-pass scanner.
 
 A metal detector, not a verdict: it lists *candidate* evidence (file:line) and
 whether common mitigations appear anywhere in the repo. Every hit has to be read

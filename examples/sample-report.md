@@ -91,4 +91,4 @@ Not established from available evidence
 > ⚖️ Not legal advice — talk to a fintech lawyer before launch.
 
 ---
-Fintech Doctor by Blaze™ v3.6.0 · FD catalog v3.6 · Engineering triage, not a legal opinion.
+Fintech Doctor by Blaze™ v3.7.0 · FD catalog v3.7 · Engineering triage, not a legal opinion.
