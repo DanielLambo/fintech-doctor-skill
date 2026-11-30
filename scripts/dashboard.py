@@ -228,6 +228,8 @@ html[data-theme=dark] img[alt$="logo"]{filter:brightness(0) invert(1);opacity:.9
 html[data-compact="1"] .row{padding:7px 8px}
 html[data-compact="1"] .rmeta{display:none}
 html[data-compact="1"] .figs b{font-size:30px}
+.copybtn{float:right;margin-left:10px;background:none;border:1px solid var(--line);border-radius:4px;color:var(--soft);cursor:pointer;padding:2px 9px;line-height:1.5;font-size:12px;font-family:inherit}
+.copybtn:hover{color:var(--ink);border-color:var(--ink)}
 .cfgbtn{margin-left:10px;align-self:center;background:none;border:1px solid var(--line);border-radius:4px;color:var(--soft);cursor:pointer;padding:2px 8px;line-height:1.5;font-size:13px}
 .cfgbtn:hover,.cfgbtn[aria-expanded=true]{color:var(--ink);border-color:var(--chk)}
 .cfg{position:fixed;right:20px;bottom:20px;z-index:11;background:var(--card);border:1px solid var(--line);box-shadow:0 8px 30px rgba(0,0,0,.18);padding:16px 20px;font-size:13.5px;display:none;min-width:290px}
@@ -327,7 +329,7 @@ footer{margin-top:14px;padding-top:12px;border-top:1px solid var(--line);display
 .notes{list-style:none;padding:0;margin:0}.notes li{display:grid;grid-template-columns:90px 1fr;gap:16px;padding:12px 0;border-top:1px solid var(--line)}.notes span{font-size:13px;color:var(--soft)}.notes p{margin:0;font:400 15.5px/1.55 var(--serif)}
 .priv{margin:56px 0 0;padding:14px 16px;border:1px solid var(--line);background:var(--card);font-size:13px;color:var(--soft);max-width:760px}.priv b{color:var(--ink)}
 @media (max-width:820px){.wrap{padding:24px 18px 56px}h1{font-size:32px}.split,.two{grid-template-columns:1fr}.detail{position:static}.rules button{grid-template-columns:1fr;gap:4px}.rc{text-align:left}.figs{grid-template-columns:repeat(3,1fr)}.figs div{padding:12px 8px 12px 0}.figs div+div{padding-left:10px}.figs b{font-size:30px}.figs span{font-size:12px}nav .hint{display:none!important}.cols,.fw{grid-template-columns:1fr}.pm{grid-template-columns:repeat(2,1fr)}.area summary{grid-template-columns:1fr}}
-@media print{nav,.tools,.cfg,.cfgbtn{display:none}html[data-theme=dark]{--accent:#1F3328;--accent-soft:#E2E4DC;--bg:#FFF;--card:#FFF;--ink:#1F3328;--soft:#5B675F;--mute:#646D66;--chk:#848C84;--seen:#5F7568;--line:#DCD5C4;--faint:#EEE8DB;--red:#A63A2C;--amber:#8C6413}.panel{display:block!important;break-before:page}.detail{position:static}body{background:#fff}}
+@media print{nav,.tools,.cfg,.cfgbtn,.copybtn{display:none}html[data-theme=dark]{--accent:#1F3328;--accent-soft:#E2E4DC;--bg:#FFF;--card:#FFF;--ink:#1F3328;--soft:#5B675F;--mute:#646D66;--chk:#848C84;--seen:#5F7568;--line:#DCD5C4;--faint:#EEE8DB;--red:#A63A2C;--amber:#8C6413}.panel{display:block!important;break-before:page}.detail{position:static}body{background:#fff}}
 """
 
 BOOT = r"""
@@ -403,6 +405,17 @@ var picked=null;
 function pick(it,li,user){[].forEach.call(list.children,function(c){c.classList.remove('sel');c.removeAttribute('aria-current');});li.classList.add('sel');li.setAttribute('aria-current','true');picked=it.f.fd;
  if(user){show('findings',it.f.fd,false);if(window.innerWidth<820)det.scrollIntoView({behavior:'smooth',block:'start'});}
  var f=it.f;det.innerHTML='';
+ var cp=el('button','copybtn','\u29c9 Copy');cp.type='button';cp.title='Copy this finding as text, for a ticket or message';
+ cp.addEventListener('click',function(){
+  var t=[f.fd+' \u00b7 '+String(it.k==='l'?f.check:f.title)+' ['+(it.k==='l'?'Scan lead (unverified)':f.tierLabel)+']'];
+  if(f.plain)t.push('In plain English: '+f.plain);if(f.problem)t.push('What\'s wrong: '+f.problem);
+  var w=(f.page?['Page '+f.page]:[]).concat(f.where||f.locs||[]);if(w.length)t.push('Where: '+w.join(' \u00b7 '));
+  if(f.law)t.push('The law: '+f.law);if(f.fix)t.push('Fix: '+f.fix);if(f.done)t.push('Closed when: '+f.done);
+  var txt=t.join('\n').replace(/`/g,'');
+  function ok(y){cp.textContent=y?'Copied \u2713':'Copy failed';setTimeout(function(){cp.textContent='\u29c9 Copy';},1600);}
+  if(navigator.clipboard&&navigator.clipboard.writeText){navigator.clipboard.writeText(txt).then(function(){ok(true);},function(){ok(false);});}
+  else{var ta=document.createElement('textarea');ta.value=txt;ta.style.position='fixed';ta.style.opacity='0';document.body.appendChild(ta);ta.select();var r=false;try{r=document.execCommand('copy');}catch(e){}document.body.removeChild(ta);ok(r);}});
+ det.appendChild(cp);
  det.appendChild(el('span','sev '+(it.k==='l'?'muted':sevClass(f.tier)),(it.k==='l'?'Scan lead':f.tierLabel)+'  ·  '+f.fd));
  det.appendChild(el('h3',null,it.k==='l'?f.check:f.title));
  if(it.k==='l'){det.appendChild(sec('Status','The scanner flagged this location. The doctor hasn\'t verified it yet. Run a full exam to confirm or dismiss it.'));
