@@ -198,3 +198,26 @@ Build a monthly statement job from the ledger with each transfer's date, amount,
 ## FD-68
 Store `{scope, purpose, consented_at, disclosure_version}` per linked account; add a linked-accounts screen with disconnect; on disconnect call the aggregator's revoke endpoint and delete stored transactions/balances.
 **Done when:** disconnecting a test account removes its token at the aggregator and its data locally.
+
+## FD-69
+1. Query the DMDC MLA database or a credit-bureau MLA flag at origination; store the result and date with the application.
+2. Compute MAPR with application, membership and ancillary fees included; block or re-price covered borrowers above 36%.
+3. Add an SCRA path: written request → rate drops to 6% on pre-service debt, with a test.
+**Done when:** every application stores a covered-borrower result, and a test covered borrower above 36% MAPR is declined or re-priced.
+
+## FD-70
+1. Remove or gate any code path that mints or issues a dollar-pegged token; route dollar balances through a permitted issuer or regulated partner.
+2. Strip interest, yield or rewards tied to holding a stablecoin balance.
+3. Put the launch plan against the GENIUS Act effective dates with counsel.
+**Done when:** no code path mints a dollar token and no yield accrues on stablecoin balances, or the permitted-issuer approval is on file and matches the code.
+
+## FD-71
+1. Add an outreach ledger per debtor: every call, SMS and email with channel and timestamp; cap contacts per rolling 7 days.
+2. Enforce quiet hours (8am–9pm, consumer's local time) in the scheduler, not the template.
+3. Wire "stop contacting me" to a hard stop across channels; have counsel read each dunning template.
+**Done when:** a test account 30 days past due gets at most the configured contacts, none outside quiet hours, and a cease request stops outreach the same day.
+
+## FD-72
+1. Make autopay an unchecked option with a manual-payment alternative in the same flow.
+2. Store the consumer's signed autopay authorization; notify before debits of varying amounts; honor revocation server-side.
+**Done when:** a loan completes in staging without autopay enrollment, and revoking autopay stops the next scheduled debit.

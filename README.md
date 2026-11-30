@@ -2,7 +2,7 @@
 
 **Fintech compliance scanner for AI coding agents** — regulatory risk review for fintech codebases, including AI-built ones.
 
-<img src="https://img.shields.io/badge/python-3.9%2B%2C%20stdlib%20only-3776AB?style=flat-square" alt="Python 3.9+, standard library only"> <img src="https://img.shields.io/badge/works%20with-Claude%20Code%20·%20Cursor%20·%20Codex%20·%20OpenCode-7C3AED?style=flat-square" alt="Works with Claude Code, Cursor, Codex and OpenCode"> <img src="https://img.shields.io/badge/checks-68%20%2B%20health%20%2B%20EU-2E7D32?style=flat-square" alt="68 checks plus health and EU catalogs"> <img src="https://img.shields.io/badge/read--only-never%20edits%20code-555?style=flat-square" alt="Read-only: never edits code">
+<img src="https://img.shields.io/badge/python-3.9%2B%2C%20stdlib%20only-3776AB?style=flat-square" alt="Python 3.9+, standard library only"> <img src="https://img.shields.io/badge/works%20with-Claude%20Code%20·%20Cursor%20·%20Codex%20·%20OpenCode-7C3AED?style=flat-square" alt="Works with Claude Code, Cursor, Codex and OpenCode"> <img src="https://img.shields.io/badge/checks-72%20%2B%20health%20%2B%20EU-2E7D32?style=flat-square" alt="72 checks plus health and EU catalogs"> <img src="https://img.shields.io/badge/read--only-never%20edits%20code-555?style=flat-square" alt="Read-only: never edits code">
 
 [Install](#install) · [Use it](#use-it) · [Dashboard](#the-dashboard) · [What it checks](#what-it-checks) · [Privacy](#private-by-design) · [License](#license)
 
@@ -43,7 +43,7 @@ Open your fintech project in your agent and say:
 | `premortem` | Ten evidence-backed questions on how this company dies |
 | `accept this risk` | Logged decision with owner and review date; shows in the dashboard |
 
-It triages first — real money? real personal data? live? A sandbox project gets a pre-launch checklist instead of findings. Check IDs (`FD-01`–`FD-68`, `FD-H*`, `FD-E*`) are stable and never renumbered.
+It triages first — real money? real personal data? live? A sandbox project gets a pre-launch checklist instead of findings. Check IDs (`FD-01`–`FD-72`, `FD-H*`, `FD-E*`) are stable and never renumbered.
 
 **Large codebase or monorepo?** Point it at the folder that moves money — `run the doctor on apps/payments` — and each target gets its own exam. Tokens scale with findings, not repo size: the scanner is pure Python and free at any size, and the agent reads only ~30 lines around each candidate. `scan.py` exiting 2 means incomplete coverage: narrow the target and rerun.
 
@@ -90,4 +90,4 @@ Fintech Doctor produces **engineering triage**. It does not provide legal advice
 
 Free to use, including commercially, on your own code and your clients'. You may not resell it as a compliance product or remove the attribution. [Free Use License v1.0](LICENSE) · [NOTICE.md](NOTICE.md) · [TRADEMARKS.md](TRADEMARKS.md) · [SECURITY.md](SECURITY.md)
 
-© 2026 Daniel Lambo. Distributed by Blaze Group. **Fintech Doctor by Blaze™** · FD catalog v3.6
+© 2026 Daniel Lambo. Distributed by Blaze Group. **Fintech Doctor by Blaze™** · FD catalog v3.7

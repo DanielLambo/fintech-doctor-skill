@@ -1,4 +1,4 @@
-# Marketing claims, disputes, fees and consumer protection (FD-03–FD-28)
+# Marketing claims, disputes, fees and consumer protection (FD-03–FD-28, FD-59, FD-62, FD-71, FD-72)
 
 Entry format: **Tier** · **Detect** (what to read and trace) · **Not a finding if** (false-positive guards) · **Penalty** (legal context and historical leads) · **Fix** · **Bill** (research lead only; `exposure.md` overrides it) · **Playbook** (the matching rule in the Blaze Synapse post-mortem, when there is one).
 
@@ -84,3 +84,17 @@ Dollar figures are historical leads, many inflation-adjusted every year. Never q
 **Penalty:** Depends on the state and rule; see the registry. Each entry carries an as-of date. Verify the current status before citing it, because state rules change faster than federal ones.
 **Fix:** Check the registry entries for your product type, register or geo-block where required, and add state-specific flows (for example California's annual subscription reminder).
 **Playbook:** Rule 6 · The boring stuff.
+
+### FD-71 · In-house collections with no conduct limits (UDAAP / Reg F) — 🟠
+**Detect:** Dunning and collections code: overdue jobs that call, text or email, past-due escalation sequences, charge-off handling, collection scripts and templates. Look for a contact-frequency cap (Reg F presumes more than 7 calls in 7 days, or a call within 7 days of a conversation, is harassment), quiet hours (no calls before 8am or after 9pm in the consumer's local time), code that honors "stop contacting me", and template copy that threatens what the company won't do (jail, suits it won't file, calls to employers).
+**Not a finding if:** Outreach is counted and capped per account per channel, quiet hours use the consumer's local time, a cease request stops non-required messages the same day, and every dunning template states only actions the company actually takes. Reg F binds third-party debt collectors; a first-party creditor isn't covered by it directly, but the CFPB reaches the same conduct through UDAAP, so matching Reg F is the working safe harbor.
+**Penalty:** FDCPA/Reg F (15 USC 1692, 12 CFR 1006) for third-party collection: actual damages plus statutory damages up to $1,000 per action, class actions up to the lesser of $500,000 or 1% of net worth. First-party conduct: UDAAP (12 USC 5531). Historical leads: CFPB v. Freedom Stores and CFPB v. DriveTime (2014–2015) — both first-party, both brought as UDAAP.
+**Fix:** Keep one outreach ledger per debtor: count contacts per channel over a rolling 7 days, enforce local quiet hours in the scheduler, wire cease requests to a hard stop, and have counsel read each dunning template once.
+**Playbook:** Rule 5 · Never trap a customer.
+
+### FD-72 · Loan repayment requires auto-debit enrollment (Reg E compulsory use) — 🟠
+**Detect:** A loan, advance or BNPL signup that cannot complete without authorizing recurring ACH or card debits: autopay flags that default on and can't be turned off, "required" next to auto-debit enrollment, server-side validation that rejects applications without a payment mandate. Also preauthorized debits of varying amounts with no advance notice and no revocation path.
+**Not a finding if:** Autopay is one option beside a real alternative in the same flow (manual payment, per-installment charge with consent each time), or the incentive is a rate discount for choosing autopay rather than a requirement, or the credit is an overdraft plan (the rule's own exception, 12 CFR 1005.10(e)(1)).
+**Penalty:** EFTA §913 / Reg E (12 CFR 1005.10(e)): no one may condition an extension of credit on repayment by preauthorized electronic fund transfer. The CFPB restated this for fintech lenders in its compulsory-use FAQ (January 2025). EFTA civil liability (15 USC 1693m): actual damages plus $100–$1,000 statutory per individual action; class actions up to the lesser of $500,000 or 1% of net worth.
+**Fix:** Make autopay opt-in with a working alternative in the same screen, store the signed authorization, send notice before debits of varying amounts, and honor revocation in code.
+**Playbook:** Rule 5 · Never trap a customer.

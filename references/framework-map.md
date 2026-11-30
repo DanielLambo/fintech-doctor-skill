@@ -74,6 +74,10 @@ PCI DSS control numbers follow v4.0.1 as summarized in the MIT-licensed `fsi-com
 | FD-66 | 8.3.4, 8.4.2 | CC6.1, CC7.2 | 314.4(c)(5) | 12 CFR 1005.6; Nacha fraud-monitoring rules |
 | FD-67 | — | PI1 | — | 12 CFR 1005.9, 1005.18 |
 | FD-68 | — | P2.1, P4.1 | — | 12 CFR 1016 (Reg P); 12 CFR 1033 (stayed) |
+| FD-69 | — | — | — | MLA 10 USC 987, 32 CFR 232; SCRA 50 USC 3937 |
+| FD-70 | — | — | — | GENIUS Act (2025); BSA; state money transmission |
+| FD-71 | — | — | — | FDCPA 15 USC 1692; Reg F 12 CFR 1006; UDAAP 12 USC 5531 |
+| FD-72 | — | — | — | EFTA §913; Reg E 12 CFR 1005.10(e) |
 | FD-E1 | — | CC6.1 | — | PSD2 Art. 97; RTS (EU) 2018/389 |
 | FD-E2 | — | CC6.1 | — | RTS (EU) 2018/389 Art. 5 |
 | FD-E3 | — | P1–P8 | — | GDPR Art. 6, 12–22, 28, 30, 44–46 |

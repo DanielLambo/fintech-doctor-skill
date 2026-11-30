@@ -1,4 +1,4 @@
-# Money movement, ledgers and custody (FD-01–FD-31)
+# Money movement, ledgers and custody (FD-01–FD-31, FD-61, FD-63, FD-67, FD-70)
 
 Entry format: **Tier** · **Detect** (what to read and trace) · **Not a finding if** (false-positive guards) · **Penalty** (legal context and historical leads) · **Fix** · **Bill** (research lead only; `exposure.md` overrides it) · **Playbook** (the matching rule in the Blaze Synapse post-mortem, when there is one).
 
@@ -98,3 +98,10 @@ Dollar figures are historical leads, many inflation-adjusted every year. Never q
 **Penalty:** 12 CFR 1005.9 (receipts and periodic statements); 12 CFR 1005.18 for prepaid. Electronic Fund Transfer Act civil liability (15 USC 1693m): actual damages plus statutory damages of $100–$1,000 per individual action; class actions up to the lesser of $500,000 or 1% of net worth. Statements also start the 60-day clock for error disputes (FD-05).
 **Fix:** Generate monthly statements from the ledger (FD-01) with the required fields and error-resolution notice, or document that the bank sends them; for prepaid, expose 12 months of history and a balance line.
 **Playbook:** Rule 5 · Never trap a customer.
+
+### FD-70 · Stablecoin issued, or yield paid on one, without permitted-issuer status (GENIUS Act) — 🔴
+**Detect:** Code that mints, issues or redeems a dollar-pegged token: contract deployment and mint functions, a liabilities ledger for your own token, marketing that calls the token a stablecoin. Also interest, yield or rewards paid on customers' stablecoin balances, and custody or distribution of third-party stablecoins as a core service.
+**Not a finding if:** The app only lets users hold or pay with an established third-party stablecoin (USDC, USDT, PYUSD) through a licensed partner and pays nothing on the balance; or the issuer holds permitted payment stablecoin issuer status (federal- or state-qualified) and the code matches the approval's scope.
+**Penalty:** GENIUS Act (2025): only permitted payment stablecoin issuers may issue payment stablecoins in the US, reserves must be identifiable and 1:1 in defined assets, issuers are BSA financial institutions, and paying holders interest or yield on the coin is banned. Takes effect the earlier of January 18, 2027 or 120 days after final implementing rules; from July 2028 US digital-asset service providers may not offer non-permitted stablecoins at all. Penalty amounts sit in rulemaking — verify current status before quoting any figure. Issuing today still triggers the FD-09 money-transmission and FD-28 securities analysis, and MiCA (FD-E6) governs EU users.
+**Fix:** Don't mint. Use a permitted issuer or regulated partner for dollar tokens, remove any yield tied to holding the coin (rewards on the balance are the banned pattern), and put the launch plan against the Act's effective dates with counsel.
+**Playbook:** Rule 6 · The boring stuff.

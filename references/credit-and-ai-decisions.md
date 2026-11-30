@@ -1,4 +1,4 @@
-# Credit decisions and automated underwriting (FD-25–FD-26)
+# Credit decisions and automated underwriting (FD-25–FD-26, FD-69)
 
 Entry format: **Tier** · **Detect** (what to read and trace) · **Not a finding if** (false-positive guards) · **Penalty** (legal context and historical leads) · **Fix** · **Bill** (research lead only; `exposure.md` overrides it) · **Playbook** (the matching rule in the Blaze Synapse post-mortem, when there is one).
 
@@ -19,3 +19,11 @@ Dollar figures are historical leads, many inflation-adjusted every year. Never q
 **Fix:** Remove proxy features, run disparate-impact tests before launch, and generate reason codes from the model.
 **Bill:** LAWSUIT: see FD-25. GOV: settlement range $1M+.
 **Playbook:** Rule 7 · Explain the machine.
+
+### FD-69 · Lending without servicemember protections (MLA / SCRA) — 🟠
+**Detect:** Any consumer credit flow — loans, cash advances with fees or tips, BNPL, credit lines — with no covered-borrower check before origination (DMDC MLA database query or a credit-bureau MLA flag), no MAPR calculation capped at 36% (application fees, membership fees and credit-insurance premiums count toward MAPR even when TILA excludes them from APR), a mandatory arbitration clause, or no path to reduce the rate to 6% on a servicemember's written SCRA request for pre-service debt.
+**Not a finding if:** A licensed lending partner originates the credit and runs the covered-borrower check, and the program agreement says which side owns it; or the product carries no finance charge or fee at all (a genuinely free advance with tips defaulted to $0); or the loan is a residential mortgage or a purchase-money loan for the vehicle or item securing it (MLA-exempt — SCRA still applies).
+**Penalty:** MLA (10 USC 987, 32 CFR 232): a loan that violates it is void from inception; private actions carry actual damages or $500 minimum per violation, punitive damages and attorney fees; arbitration clauses are unenforceable against covered borrowers; knowing violations are a criminal misdemeanor. SCRA (50 USC 3937) caps interest on pre-service obligations at 6% on written notice, DOJ-enforced. Historical lead: CFPB v. MoneyLion (sued 2022, settled 2025, $1.75M restitution — membership fees in the MAPR were the core dispute).
+**Fix:** Query the DMDC database or a bureau MLA flag at origination and store the result with the application; compute MAPR with membership and ancillary fees included; block or re-price covered borrowers above 36%; drop arbitration for covered borrowers; build and test the SCRA rate-reduction path.
+**Bill:** LAWSUIT: $500 minimum per violation, void loans, fee awards. GOV: restitution-scale (MoneyLion, 2025). Criminal: yes (knowing MLA violations).
+**Playbook:** Rule 6 · The boring stuff.

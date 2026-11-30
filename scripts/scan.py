@@ -39,7 +39,7 @@ CONFIG = {".json", ".yaml", ".yml", ".toml"}
 ALL = CODE | SCHEMA | UI | CONFIG
 MAX_BYTES = 800_000
 I = re.IGNORECASE
-VERSION = "3.6.0"
+VERSION = "3.7.0"
 # Route/file paths that are risk candidates on their own (reported once, at line 1).
 PATH_RISKS = {
     "FD-09": re.compile(r"transfer|withdraw|payout|send-?money|remit|p2p", I),
@@ -125,6 +125,9 @@ RISKS = [
     ("FD-H2", "ad / analytics pixels (PHI or CIPA leakage)", r"fbq\(|connect\.facebook\.net|facebook.?pixel|gtag\(|googletagmanager|google-analytics|analytics\.track|mixpanel|amplitude|tiktok.?pixel|snaptr|linkedin.?insight|posthog", CODE | UI, I),
     ("FD-52", "LLM calls — check prompt injection & tool scope", r"openai|@anthropic-ai|@ai-sdk|langchain|llamaindex|chat\.completions|generateText|streamText|tools\s*:\s*\[|tool_choice", CODE, I),
     ("FD-53", "agent / automation with broad permissions", r"dangerously-?skip-?permissions|bypassPermissions|--yolo|auto.?approve|\"Bash\(\*\)\"|claude-code-action", CODE | CONFIG, I),
+    ("FD-70", "stablecoin issuance or custody — permitted issuer under the GENIUS Act?", r"stablecoin|\bmint\w*\b.{0,30}(usdc|usdt|pyusd|dollar.?token)", CODE | UI, I),
+    ("FD-71", "collections / dunning outreach — frequency caps, quiet hours, cease handling?", r"dunning|debt.?collect|delinquen|past.?due|charge.?off|collection.?(call|sms|text|email|notice|agency)", CODE | UI, I),
+    ("FD-72", "auto-debit may be required for a loan (Reg E compulsory use)", r"(required?|must|mandatory)\w*.{0,30}auto.?(pay|debit)|auto.?(pay|debit)\w*.{0,25}(required|mandatory)|enroll\w*.{0,25}auto.?pay|autopay_?required", CODE | UI, I),
 ]
 
 # Same-file combinations: worth a look only when both halves appear together.
@@ -132,6 +135,9 @@ COMBOS = [
     ("FD-21", "customer data near an AI / LLM call — redacted first?",
      r"openai|@anthropic-ai|\banthropic\b|@ai-sdk|generateText|streamText|chat\.completions|messages\.create\(|langchain|gemini",
      r"\bssn\b|social.?security|account.?number|routing.?number|date.?of.?birth|\bdob\b|transactions?\b|\bbalance\b|tax.?id|passport"),
+    ("FD-70", "yield or rewards on stablecoin balances — the GENIUS Act bans issuer yield",
+     r"stablecoin|\busdc\b|\busdt\b|\bpyusd\b",
+     r"\bapy\b|\byield\b|\binterest\b|rewards?\b|earn \d"),
     ("FD-26", "automated credit decision using possible proxy inputs — tested for disparate impact?",
      r"\.predict\(|predict_proba|underwrit|credit.?decision|approve|decline",
      r"zip.?code|postal|\bzip\b|school|cohort.?default|nationality|immigration|citizenship|first.?name|language|device.?type"),
@@ -142,6 +148,8 @@ COMBOS = [
 # candidate. If they DO appear, check they're actually on the right path.
 # --------------------------------------------------------------------------
 MITIGATIONS = [
+    ("FD-69", "servicemember checks (MLA/SCRA)", r"\bmla\b|\bmapr\b|\bscra\b|covered.?borrower|servicemember|military.?lending|\bdmdc\b"),
+    ("FD-71", "collection conduct controls (frequency cap, quiet hours, cease)", r"(call|contact).?(cap|limit|frequency)|quiet.?hours|cease.?(contact|communication)|do.?not.?contact|7.?in.?7"),
     ("FD-65", "business owners collected (KYB)", r"beneficial.?owner|owners_provided|ownership_?percent|control.?person|\bkyb\b|middesk|persons\.create"),
     ("FD-66", "limits, velocity or step-up on money moves", r"velocity|daily_?limit|per_?user_?limit|spend(ing)?_?limit|transfer_?limit|step.?up|re.?auth|cooling.?off|payout_?hold|radar"),
     ("FD-67", "consumer statements", r"periodic.?statement|monthly.?statement|account.?statement|generateStatement|statement_?pdf"),
@@ -215,7 +223,7 @@ EXPECT = {
     "stored balances": ["FD-01", "FD-02", "FD-16", "FD-31"],
     "cards": ["FD-18"],
     "bank data": ["FD-13", "FD-20", "FD-58", "FD-68"],
-    "lending/credit": ["FD-25"],
+    "lending/credit": ["FD-25", "FD-69", "FD-71"],
     "investing/crypto": [],
     "PII (gov IDs)": ["FD-13", "FD-20", "FD-23", "FD-32", "FD-58"],
     "health data": ["FD-H1"],

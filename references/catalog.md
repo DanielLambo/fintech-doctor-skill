@@ -74,6 +74,10 @@ Tier legend: 🔴 legal review needed · 🟠 check before launch · 🟡 money 
 | FD-66 | Account takeover can drain money: no limits, no step-up on risky changes | Takeover-resistant money movement | 🟠 | `aml-and-sanctions.md` | Rule 4 · AML grows with signups |
 | FD-67 | No Reg E receipts or periodic statements for consumer accounts | Reg E statements and receipts | 🟡 (🟠 if you are the account holder of record) | `money-and-ledger.md` | Rule 5 · Never trap a customer |
 | FD-68 | Bank-data access with no consent record or way to revoke it | Bank-data consent and revocation | 🟡 | `privacy.md` | — |
+| FD-69 | Lending without servicemember protections (MLA/SCRA) | Covered-borrower check and 36% MAPR cap | 🟠 | `credit-and-ai-decisions.md` | Rule 6 · The boring stuff |
+| FD-70 | Stablecoin issued, or yield paid on one, without permitted-issuer status (GENIUS Act) | Permitted issuer or regulated partner for dollar tokens | 🔴 | `money-and-ledger.md` | Rule 6 · The boring stuff |
+| FD-71 | In-house collections with no conduct limits (UDAAP / Reg F) | Capped, logged, cease-aware collections | 🟠 | `consumer-and-marketing.md` | Rule 5 · Never trap a customer |
+| FD-72 | Loan repayment requires auto-debit enrollment (Reg E compulsory use) | Autopay optional, with a real alternative | 🟠 | `consumer-and-marketing.md` | Rule 5 · Never trap a customer |
 | FD-H1 | No BAA with vendors that touch PHI | BAAs with PHI vendors | 🟠 | `hipaa.md` | — |
 | FD-H2 | PHI to ad/analytics pixels | No PHI in ad pixels | 🟠 | `hipaa.md` | — |
 | FD-H3 | PHI sent to LLM APIs | No PHI to LLMs without a BAA | 🟠 | `hipaa.md` | — |
