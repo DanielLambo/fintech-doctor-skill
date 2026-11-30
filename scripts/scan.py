@@ -39,7 +39,15 @@ CONFIG = {".json", ".yaml", ".yml", ".toml"}
 ALL = CODE | SCHEMA | UI | CONFIG
 MAX_BYTES = 800_000
 I = re.IGNORECASE
-VERSION = "3.7.0"
+
+
+def _version() -> str:
+    """The one version, from the VERSION file at the repo root."""
+    try:
+        return (Path(__file__).resolve().parent.parent / "VERSION").read_text(encoding="utf-8").strip() or "0.0.0"
+    except OSError:
+        return "0.0.0"
+VERSION = _version()
 # Route/file paths that are risk candidates on their own (reported once, at line 1).
 PATH_RISKS = {
     "FD-09": re.compile(r"transfer|withdraw|payout|send-?money|remit|p2p", I),
@@ -81,7 +89,14 @@ RISKS = [
     ("FD-11", "possible SAR tipping-off copy", r"suspicious activity|flagged (for|as) (fraud|suspicious|review|aml)|reported (you|your account|this account) to|under (an? )?(aml|fraud|compliance) (review|investigation)|money laundering|reported to (fincen|the authorities|law enforcement)", UI | CODE, I),
     ("FD-10", "FDIC / 'bank' claims", r"\bfdic\b|federally insured|your (new )?bank\b|(we are|we're) a bank|banking (app|platform|services)|\bneobank\b|online bank|deposits are insured", UI | CODE, I),
     ("FD-01", "mutable balance writes", r"\bbalance\s*(\+=|-=)|set\s+balance\s*=|balance\s*:\s*\{\s*(increment|decrement)|\.(update|upsert)\([^)]*balance|balance\s*=\s*balance\s*[-+]", CODE | SCHEMA, I),
-    ("FD-16", "floating-point money", r"(parseFloat|Number)\s*\([^)]*(amount|balance|price|total|fee|usd|cents)|\b(amount|balance|price|total|fee)\w*\s+(Float|Double|REAL|FLOAT|DOUBLE)\b|\b(amount|balance|price|total|fee)\w*\s*:\s*(float|double)\b|\.toFixed\(2\)|Math\.round\([^)]*\*\s*100\s*\)", CODE | SCHEMA, 0),
+    ("FD-16", "floating-point money",
+     r"(parseFloat|Number)\s*\([^)]*(amount|balance|price|total|fee|usd|cents)"
+     # Go, Prisma, Kotlin, Swift: `Balance float64`, `balance Float`
+     r"|(?i:\b(amount|balance|price|total|fee)\w*\s+(float|double|real)\d*\b)"
+     # Java, C#, C: `double amount`
+     r"|(?i:\b(float|double)\d*\s+(amount|balance|price|total|fee)\w*\b)"
+     r"|\b(amount|balance|price|total|fee)\w*\s*:\s*(float|double)\b"
+     r"|\.toFixed\(2\)|Math\.round\([^)]*\*\s*100\s*\)", CODE | SCHEMA, 0),
     ("FD-18", "webhook handlers — verify signatures", r"webhook", CODE, I),
     ("FD-25", "credit / consumer-report data", r"credit.?(report|score|pull|check|bureau)|experian|equifax|transunion|soft.?pull|hard.?pull|underwrit|creditworth", CODE | UI, I),
     ("FD-15", "lending / cash advance / BNPL / EWA", r"cash.?advance|buy now,? pay later|\bbnpl\b|earned.?wage|\bewa\b|\bapr\b|line of credit|installment", UI | CODE, I),

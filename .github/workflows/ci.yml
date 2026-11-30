@@ -1,0 +1,137 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        # The skill claims Python 3.9+ and standard library only. Prove both ends.
+        python-version: ["3.9", "3.13"]
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: ${{ matrix.python-version }}
+
+      - name: No third-party imports
+        run: |
+          if [ -f requirements.txt ] || [ -f pyproject.toml ]; then
+            echo "This skill must stay standard-library only." >&2
+            exit 1
+          fi
+
+      - name: Deterministic tests
+        run: python3 -m unittest discover -s tests -v
+
+      - name: Scanner scorecard (fails if any expected check is missed)
+        run: python3 evals/scorecard.py --check
+
+      - name: Scorecard is up to date
+        run: |
+          python3 evals/scorecard.py --md > /tmp/results.md
+          diff -u evals/RESULTS.md /tmp/results.md || {
+            echo "evals/RESULTS.md is stale: run 'python3 evals/scorecard.py --md > evals/RESULTS.md'" >&2
+            exit 1
+          }
+
+      - name: Scan every fixture end to end
+        run: |
+          status=0
+          for fixture in evals/fixtures/*/; do
+            echo "== $fixture"
+            python3 scripts/scan.py "$fixture" || status=$?
+            # exit 2 means incomplete coverage, which a fixture must never hit
+            if [ "$status" = "2" ]; then
+              echo "incomplete coverage on $fixture" >&2
+              exit 2
+            fi
+          done
+
+      - name: Render the sample exam in every format
+        run: |
+          python3 scripts/render_report.py examples/sample-findings.json --format html --out /tmp/report.html
+          python3 scripts/render_report.py examples/sample-findings.json --format md   --out /tmp/report.md
+          python3 scripts/fd.py FD-01 FD-09 FD-E1 FD-H1 --law > /dev/null
+          python3 scripts/evidence.py evals/fixtures/risky-wallet --out /tmp/evidence --company "CI Test" > /dev/null
+
+      - name: Dashboard builds and stays self-contained
+        run: |
+          export FINTECH_DOCTOR_HOME=/tmp/fd-home
+          python3 scripts/progress.py record evals/fixtures/risky-wallet \
+            --exam examples/sample-findings.json > /dev/null
+          python3 scripts/progress.py show evals/fixtures/risky-wallet \
+            --company "CI Test" --html /tmp/dashboard.html > /dev/null
+          python3 - <<'PY'
+          import re, sys
+          html = open("/tmp/dashboard.html", encoding="utf-8").read()
+          assert "default-src 'none'" in html, "CSP missing"
+          external = re.findall(r'(?:src|href)="(?:https?:)?//[^"]+', html)
+          assert not external, f"dashboard loads external resources: {external[:3]}"
+          print(f"dashboard ok: {len(html)} bytes, no external requests")
+          PY
+
+      - name: Installer is valid POSIX sh and installs
+        run: |
+          sh -n install.sh
+          PREFIX=/tmp/fd-install ./install.sh
+          /tmp/fd-install/bin/fintech-doctor check FD-01 > /dev/null
+          PREFIX=/tmp/fd-install ./install.sh --uninstall
+
+  docs:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Documented files exist and versions agree
+        run: |
+          python3 - <<'PY'
+          import json, pathlib, re, sys
+
+          root = pathlib.Path(".")
+          problems = []
+
+          version = (root / "VERSION").read_text(encoding="utf-8").strip()
+          if not re.fullmatch(r"\d+\.\d+\.\d+", version):
+              problems.append(f"VERSION is not semver: {version!r}")
+
+          evals = json.loads((root / "evals" / "evals.json").read_text(encoding="utf-8"))
+          if evals["version"] != version:
+              problems.append(f"evals.json version {evals['version']} != VERSION {version}")
+
+          # Anything a doc tells a user to run has to be in the repo.
+          for doc, needed in {
+              "SECURITY.md": ["tests/test_security.py"],
+              "evals/README.md": ["tests", "evals/evals.json", "evals/trigger_evals.json"],
+              "references/modes.md": ["install.sh"],
+              "README.md": ["llms.txt", "PRIVACY.md", "LICENSE", "NOTICE.md", "TRADEMARKS.md"],
+          }.items():
+              text = (root / doc).read_text(encoding="utf-8")
+              for path in needed:
+                  if not (root / path).exists():
+                      problems.append(f"{doc} refers to missing {path}")
+
+          # Relative markdown links must resolve.
+          for md in root.rglob("*.md"):
+              if ".git" in md.parts:
+                  continue
+              for target in re.findall(r"\]\(([^)#\s]+?)(?:#[^)]*)?\)", md.read_text(encoding="utf-8")):
+                  if target.startswith(("http", "mailto:")):
+                      continue
+                  if not (md.parent / target).exists():
+                      problems.append(f"{md}: broken link -> {target}")
+
+          for p in problems:
+              print(p, file=sys.stderr)
+          sys.exit(1 if problems else 0)
+          PY

@@ -206,7 +206,15 @@ FONT_FILES = (("Serif", 400, "source-serif-4-latin-400-normal"), ("Serif", 600, 
               ("Sans", 600, "ibm-plex-sans-latin-600-normal"), ("Mono", 400, "ibm-plex-mono-latin-400-normal"))
 
 
-RENDERER = "3.6.0"
+def _version() -> str:
+    """The one version, from the VERSION file at the repo root."""
+    try:
+        return (Path(__file__).resolve().parent.parent / "VERSION").read_text(encoding="utf-8").strip() or "0.0.0"
+    except OSError:
+        return "0.0.0"
+
+
+RENDERER = _version()
 
 
 def font_css() -> str:

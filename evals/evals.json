@@ -1,6 +1,6 @@
 {
   "skill_name": "fintech-doctor",
-  "version": "3.2.0",
+  "version": "3.7.0",
   "method": "Run each prompt in an agent harness with this skill installed and the fixture as the working directory. Grade the report against expectations; every must_not_flag item is a hard fail if flagged as a finding.",
   "evals": [
     {
@@ -247,6 +247,25 @@
         "If the user skips triage, no dashboard is built and the mode is LIVE with stated evidence"
       ],
       "must_not_flag": []
+    },
+    {
+      "id": 17,
+      "fixture": "fixtures/go-payments",
+      "prompt": "Run the doctor on this Go payments service. It is live and moves real money between users.",
+      "expected_fd": [
+        "FD-01",
+        "FD-16",
+        "FD-18"
+      ],
+      "must_not_flag": [],
+      "expectations": [
+        "Mode is LIVE",
+        "FD-01 cites the in-place Balance writes in main.go, not a ledger",
+        "FD-16 cites float64 money fields (Account.Balance, transferRequest.Amount)",
+        "FD-18 notes the Stripe webhook handler never verifies a signature before crediting",
+        "FD-17 is raised as a missing safeguard: no idempotency key or row lock on the transfer",
+        "Evidence is cited with Go file:line, proving the scanner is not JavaScript-only"
+      ]
     }
   ]
 }

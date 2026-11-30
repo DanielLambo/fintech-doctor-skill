@@ -78,6 +78,16 @@ PCI DSS control numbers follow v4.0.1 as summarized in the MIT-licensed `fsi-com
 | FD-70 | — | — | — | GENIUS Act (2025); BSA; state money transmission |
 | FD-71 | — | — | — | FDCPA 15 USC 1692; Reg F 12 CFR 1006; UDAAP 12 USC 5531 |
 | FD-72 | — | — | — | EFTA §913; Reg E 12 CFR 1005.10(e) |
+| FD-H1 | — | CC9.2 | — | HIPAA 45 CFR 164.502(e), 164.308(b) (business associate contracts) |
+| FD-H2 | — | P1, CC6.1 | — | HIPAA 45 CFR 164.502(a); FTC/OCR joint guidance on tracking technologies |
+| FD-H3 | — | CC9.2, P6 | — | HIPAA 45 CFR 164.502(e) (an LLM vendor handling PHI is a business associate) |
+| FD-H4 | 7.2 | CC6.1–CC6.3 | — | HIPAA 45 CFR 164.312(a) (access control), 164.308(a)(4) |
+| FD-H5 | 10.2 | CC7.2 | — | HIPAA 45 CFR 164.312(b) (audit controls), 164.308(a)(1)(ii)(D) |
+| FD-H6 | 3.5, 4.2 | CC6.7 | — | HIPAA 45 CFR 164.312(a)(2)(iv), 164.312(e) (encryption) |
+| FD-H7 | 10.2 | CC6.1 | — | HIPAA 45 CFR 164.502(b) (minimum necessary), 164.312(b) |
+| FD-H8 | 12.10 | CC7.3–CC7.5 | — | HIPAA 45 CFR 164.400–414 (breach notification) |
+| FD-H9 | — | P4, P6 | — | HIPAA 45 CFR 164.502(a)(5)(ii) (sale of PHI); 164.508 authorization |
+| FD-H10 | — | P1–P8 | — | FTC Health Breach Notification Rule, 16 CFR 318; state health-privacy laws |
 | FD-E1 | — | CC6.1 | — | PSD2 Art. 97; RTS (EU) 2018/389 |
 | FD-E2 | — | CC6.1 | — | RTS (EU) 2018/389 Art. 5 |
 | FD-E3 | — | P1–P8 | — | GDPR Art. 6, 12–22, 28, 30, 44–46 |

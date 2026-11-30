@@ -2,9 +2,9 @@
 
 **Fintech compliance scanner for AI coding agents** — regulatory risk review for fintech codebases, including AI-built ones.
 
-<img src="https://img.shields.io/badge/python-3.9%2B%2C%20stdlib%20only-3776AB?style=flat-square" alt="Python 3.9+, standard library only"> <img src="https://img.shields.io/badge/works%20with-Claude%20Code%20·%20Cursor%20·%20Codex%20·%20OpenCode-7C3AED?style=flat-square" alt="Works with Claude Code, Cursor, Codex and OpenCode"> <img src="https://img.shields.io/badge/checks-72%20%2B%20health%20%2B%20EU-2E7D32?style=flat-square" alt="72 checks plus health and EU catalogs"> <img src="https://img.shields.io/badge/read--only-never%20edits%20code-555?style=flat-square" alt="Read-only: never edits code">
+<img src="https://img.shields.io/badge/python-3.9%2B%2C%20stdlib%20only-3776AB?style=flat-square" alt="Python 3.9+, standard library only"> <img src="https://img.shields.io/badge/works%20with-Claude%20Code%20·%20Cursor%20·%20Codex%20·%20OpenCode-7C3AED?style=flat-square" alt="Works with Claude Code, Cursor, Codex and OpenCode"> <img src="https://img.shields.io/badge/checks-72%20%2B%20health%20%2B%20EU-2E7D32?style=flat-square" alt="72 checks plus health and EU catalogs"> <img src="https://img.shields.io/badge/read--only-never%20edits%20code-555?style=flat-square" alt="Read-only: never edits code"> <a href="https://github.com/DanielLambo/fintech-doctor-skill/actions/workflows/ci.yml"><img src="https://github.com/DanielLambo/fintech-doctor-skill/actions/workflows/ci.yml/badge.svg" alt="CI status"></a>
 
-[Install](#install) · [Use it](#use-it) · [Dashboard](#the-dashboard) · [What it checks](#what-it-checks) · [Privacy](#private-by-design) · [License](#license)
+[Install](#install) · [Use it](#use-it) · [Dashboard](#the-dashboard) · [What it checks](#what-it-checks) · [Proof it works](#proof-it-works) · [Privacy](#private-by-design) · [License](#license)
 
 Fintech Doctor reads your repository, finds where the code is likely to break financial regulation, and proves every finding with `file:line` evidence, the statute behind it, and a concrete fix.
 
@@ -67,7 +67,10 @@ python3 scripts/scan.py <repo>                  # candidate digest · --json · 
 python3 scripts/fd.py FD-09 --law               # what a check means, the statute, the fix
 python3 scripts/evidence.py <repo> --out <dir>  # evidence pack + six policy drafts
 python3 scripts/fdcli.py                        # interactive terminal app
+./install.sh                                    # adds the `fintech-doctor` command
 ```
+
+A finished exam reads like [this one](examples/sample-report.md) — the same report the dashboard is built from.
 
 ## What it checks
 
@@ -77,6 +80,15 @@ python3 scripts/fdcli.py                        # interactive terminal app
 | **EU regulation** | PSD2 SCA · GDPR (incl. erasure vs AML retention) · DORA · MiCA · AMLD · AI Act |
 | **Engineering** | Ledger integrity · integer-cent money · idempotency · maker-checker · audit logs · webhook verification · secrets · rate limiting |
 | **Platforms** | Stripe, Plaid, Supabase, Cloudflare, Vercel, Firebase, AWS, BaaS, KYC vendors, LLM integrations · HIPAA activates only on health signals |
+
+## Proof it works
+
+[**27 of 27**](evals/RESULTS.md) expected checks surfaced across 8 fixtures, plus 33 tests enforcing the rules in [SECURITY.md](SECURITY.md) — no network calls, symlinks refused, secrets never printed, CSP hashes pinned. Both run in CI on Python 3.9 and 3.13. The clean fixture is the negative control: 3 candidates, all of which a correct exam clears.
+
+```bash
+python3 -m unittest discover -s tests   # 33 tests
+python3 evals/scorecard.py              # the recall table
+```
 
 ## Private by design
 

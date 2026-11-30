@@ -23,7 +23,7 @@ Input schema ("fintech-doctor/report@1"). Only the starred keys are required.
 * "findings": [{
 *     "n": 1,                      # position in the full sorted list
 *     "tier": "red" | "orange" | "yellow" | "green",
-*     "fd": "FD-09",               # catalog ID (FD-01..FD-68, FD-H1..FD-H10 or FD-E1..FD-E8)
+*     "fd": "FD-09",               # catalog ID (FD-01..FD-72, FD-H1..FD-H10 or FD-E1..FD-E8)
 *     "title": "Unlicensed money transmission",
 *     "problem": "...", "where": ["src/api/transfer.ts:40"],
       "plain": "One sentence on what this means for the business, no jargon.",
@@ -67,7 +67,15 @@ def font_css() -> str:
             out.append(f"@font-face{{font-family:'FD {fam}';font-weight:{w};src:url(data:font/woff2;base64,{base64.b64encode(f.read_bytes()).decode()}) format('woff2')}}")
     return "".join(out)
 
-VERSION = "3.6.0"
+def _version() -> str:
+    """The one version, from the VERSION file at the repo root."""
+    try:
+        return (Path(__file__).resolve().parent.parent / "VERSION").read_text(encoding="utf-8").strip() or "0.0.0"
+    except OSError:
+        return "0.0.0"
+
+
+VERSION = _version()
 CATALOG = VERSION.rsplit(".", 1)[0]
 TIERS = {
     "red": ("🔴", "Legal review needed", "#B03A2E"),
@@ -79,7 +87,7 @@ TIER_ORDER = ["red", "orange", "yellow", "green"]
 VERDICTS = {"PRIORITY REVIEW", "COULD IMPROVE", "OKAY"}
 MODES = {"LIVE", "SANDBOX"}
 BUCKETS = ["TODAY", "THIS WEEK", "BEFORE YOU SCALE"]
-FD_RE = re.compile(r"^FD-(H?\d{1,2})$")
+FD_RE = re.compile(r"^FD-([HE]?\d{1,2})$")
 URL_RE = re.compile(r"^https?://[^\s\"'<>]+$")
 
 
