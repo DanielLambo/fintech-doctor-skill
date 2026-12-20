@@ -70,6 +70,10 @@ python3 scripts/fdcli.py                        # interactive terminal app
 ./install.sh                                    # adds the `fintech-doctor` command
 ```
 
+After installing, run `fintech-doctor demo` to scan the bundled risky wallet and open a dashboard with a fictional sample exam. The demo writes a temporary HTML file and leaves your project and exam history untouched. Use `fintech-doctor demo --no-open` on a headless machine.
+
+Run `fintech-doctor --version` for the release or `fintech-doctor doctor` to check the installation path, Python version, check catalog and sample dashboard rendering.
+
 A finished exam reads like [this one](examples/sample-report.md) — the same report the dashboard is built from.
 
 ## What it checks
@@ -83,10 +87,10 @@ A finished exam reads like [this one](examples/sample-report.md) — the same re
 
 ## Proof it works
 
-[**27 of 27**](evals/RESULTS.md) expected checks surfaced across 8 fixtures, plus 33 tests enforcing the rules in [SECURITY.md](SECURITY.md) — no network calls, symlinks refused, secrets never printed, CSP hashes pinned. Both run in CI on Python 3.9 and 3.13. The clean fixture is the negative control: 3 candidates, all of which a correct exam clears.
+[**27 of 27**](evals/RESULTS.md) expected checks surfaced across 10 fixtures, plus tests enforcing the rules in [SECURITY.md](SECURITY.md) — no network calls, symlinks refused, secrets never printed, CSP hashes pinned. Both run in CI on Python 3.9 and 3.13. CI tracks new candidate IDs across three clean fixtures. The wallet raises three leads that a correct exam clears. Pricing and support raise none.
 
 ```bash
-python3 -m unittest discover -s tests   # 33 tests
+python3 -m unittest discover -s tests
 python3 evals/scorecard.py              # the recall table
 ```
 

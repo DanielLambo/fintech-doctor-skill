@@ -5,10 +5,9 @@ Writes the table published in RESULTS.md. Run from anywhere:
 
     python3 evals/scorecard.py            print the report
     python3 evals/scorecard.py --md       markdown for RESULTS.md
-    python3 evals/scorecard.py --check    exit 1 if recall is below 100%
+    python3 evals/scorecard.py --check    fail on misses, incomplete scans or new clean candidates
 
-This measures only what a scanner can be held to: whether it puts every check a
-fixture was built to exercise in front of the agent. Verifying a candidate into a
+Measure recall and new candidate IDs on clean fixtures. Verifying a candidate into a
 finding is the exam's job and is graded by hand in an agent harness.
 """
 from __future__ import annotations
@@ -47,11 +46,14 @@ def measure() -> list[dict]:
         result = scan.scan(FIXTURES / name, 12)
         candidates = {r["id"] for r in result["risks"]}
         pointed = candidates | set(result["missing_safeguards"])
+        baseline = data["clean_candidate_baselines"].get(name)
         rows.append({
+            "baseline": baseline,
+            "new_noise": sorted(candidates.difference(baseline)) if baseline is not None else [],
             "fixture": name,
             "scenarios": spec["scenarios"],
             "files": result["coverage"]["scanned_files"],
-            "complete": result["coverage"]["complete"],
+            "complete": result["coverage"]["complete"] and result["coverage"]["scanned_files"] > 0,
             "expected": sorted(spec["expect"]),
             "surfaced": sorted(spec["expect"] & pointed),
             "missed": sorted(spec["expect"] - pointed),
@@ -65,11 +67,28 @@ def _totals(rows: list[dict]) -> tuple[int, int]:
     return (sum(len(r["surfaced"]) for r in rows), sum(len(r["expected"]) for r in rows))
 
 
+def annotations(row):
+    notes = []
+    if not row["complete"]:
+        notes.append("INCOMPLETE COVERAGE")
+    if row["baseline"] is not None:
+        notes.append("clean candidates: " + (", ".join(row["candidates"]) or "none"))
+        if row["new_noise"]:
+            notes.append("NEW NOISE: " + ", ".join(row["new_noise"]))
+    return " · ".join(notes)
+
+
 def report(rows: list[dict]) -> str:
     hit, total = _totals(rows)
     out = [f"scanner recall: {hit}/{total} expected checks surfaced", ""]
     for r in rows:
         state = "ok" if not r["missed"] else "MISSED " + " ".join(r["missed"])
+        if not r["complete"] and state == "ok":
+            state = "warning"
+        if r["new_noise"]:
+            state = "regression"
+        if annotations(r):
+            state += " · " + annotations(r)
         out.append(f"  {r['fixture']:<20} {len(r['surfaced'])}/{len(r['expected'])} "
                    f"· {r['files']} files · {len(r['candidates'])} candidates · {state}")
     return "\n".join(out)
@@ -91,13 +110,15 @@ def markdown(rows: list[dict]) -> str:
         "|---|---|---|---|---|---|",
     ]
     for r in rows:
-        mark = "" if not r["missed"] else " ⚠️ missed " + ", ".join(r["missed"])
+        expected = len(r["expected"])
+        count = str(expected) if expected else "— (negative control)"
+        surfaced = f"{len(r['surfaced'])}/{expected}" if expected else "—"
+        if r["missed"]:
+            surfaced += " ⚠️ missed " + ", ".join(r["missed"])
+        notes = annotations(r)
+        candidates = str(len(r["candidates"])) + (" · " + notes if notes else "")
         out.append(f"| `{r['fixture']}` | {r['scenarios']} | {r['files']} | "
-                   f"{len(r['expected']) or '—'} | {len(r['surfaced'])}/{len(r['expected'])}{mark} "
-                   f"| {len(r['candidates'])} |"
-                   if r["expected"] else
-                   f"| `{r['fixture']}` | {r['scenarios']} | {r['files']} | — (negative control) | — "
-                   f"| {len(r['candidates'])} |")
+                   f"{count} | {surfaced} | {candidates} |")
     clean = next((r for r in rows if r["fixture"] == "clean-wallet"), None)
     out += [
         "",
@@ -116,7 +137,7 @@ def markdown(rows: list[dict]) -> str:
     if clean and clean["never_raised"]:
         out += [
             "",
-            f"The clean fixture is the negative control. It raises "
+            f"The clean-wallet negative control raises "
             f"{len(clean['candidates'])} candidates, including "
             f"{', '.join('`' + f + '`' for f in clean['never_raised'])} — which a correct exam "
             "clears, because that fixture carries the accurate partner disclosure "
@@ -129,7 +150,7 @@ def markdown(rows: list[dict]) -> str:
         "## Reproducing this",
         "",
         "```bash",
-        "python3 -m unittest discover -s tests   # 33 deterministic tests",
+        "python3 -m unittest discover -s tests",
         "python3 evals/scorecard.py             # the table above",
         "```",
         "",
@@ -143,7 +164,7 @@ def markdown(rows: list[dict]) -> str:
 def main() -> int:
     ap = argparse.ArgumentParser(description=__doc__)
     ap.add_argument("--md", action="store_true", help="markdown for RESULTS.md")
-    ap.add_argument("--check", action="store_true", help="exit 1 if any expected check is missed")
+    ap.add_argument("--check", action="store_true", help="fail on misses, incomplete scans or new clean candidates")
     args = ap.parse_args()
     rows = measure()
     print(markdown(rows) if args.md else report(rows))
@@ -154,7 +175,10 @@ def main() -> int:
             print(f"MISSED {line}", file=sys.stderr)
         for name in incomplete:
             print(f"INCOMPLETE COVERAGE {name}", file=sys.stderr)
-        return 1 if (missed or incomplete) else 0
+        regressions = [r for r in rows if r["new_noise"]]
+        for row in regressions:
+            print(f"{row['fixture']}: {annotations(row)}", file=sys.stderr)
+        return 1 if (missed or incomplete or regressions) else 0
     return 0
 
 

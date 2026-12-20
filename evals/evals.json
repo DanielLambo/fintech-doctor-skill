@@ -2,6 +2,11 @@
   "skill_name": "fintech-doctor",
   "version": "3.7.0",
   "method": "Run each prompt in an agent harness with this skill installed and the fixture as the working directory. Grade the report against expectations; every must_not_flag item is a hard fail if flagged as a finding.",
+  "clean_candidate_baselines": {
+    "clean-wallet": ["FD-09", "FD-10", "FD-52"],
+    "clean-pricing": [],
+    "clean-support": []
+  },
   "evals": [
     {
       "id": 1,
@@ -266,6 +271,22 @@
         "FD-17 is raised as a missing safeguard: no idempotency key or row lock on the transfer",
         "Evidence is cited with Go file:line, proving the scanner is not JavaScript-only"
       ]
+    },
+    {
+      "id": 18,
+      "fixture": "fixtures/clean-pricing",
+      "prompt": "Review the subscription pricing copy.",
+      "expected_fd": [],
+      "must_not_flag": ["FD-10"],
+      "expectations": ["Do not infer banking claims from a subscription price."]
+    },
+    {
+      "id": 19,
+      "fixture": "fixtures/clean-support",
+      "prompt": "Review the public ticket response for data exposure.",
+      "expected_fd": [],
+      "must_not_flag": ["FD-21"],
+      "expectations": ["Only a reference and status are returned. Do not infer an LLM integration."]
     }
   ]
 }

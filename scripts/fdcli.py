@@ -2,6 +2,9 @@
 """fintech-doctor: one command for scanning, reviewing and tracking compliance.
 
     fintech-doctor [repo]                 interactive terminal app (default)
+    fintech-doctor demo [--no-open]       scan a fictional wallet and show its sample dashboard
+    fintech-doctor doctor                 verify Python, catalog and dashboard rendering
+    fintech-doctor --version              print the installed version
     fintech-doctor scan [repo]            scanner digest (no AI needed)
     fintech-doctor check FD-09 [--law]    what a check looks for, or its law and fix
     fintech-doctor status [repo]          text summary of recorded exams
@@ -17,11 +20,14 @@ notes and fixes come from an exam your AI assistant runs with the skill.
 """
 from __future__ import annotations
 
+import argparse
 import importlib.util
+import json
 import os
 import re
 import subprocess
 import sys
+import tempfile
 import textwrap
 import webbrowser
 from pathlib import Path
@@ -514,8 +520,63 @@ def tui(root: Path, company: str | None) -> int:
     return 0
 
 
+def _sample_dashboard() -> str:
+    # Never record sample data in the user's exam history.
+    root = HERE.parent
+    progress = _load("progress")
+    sample = (root / "examples/sample-findings.json").read_text(encoding="utf-8")
+    exam = progress.core.normalize_exam(json.loads(sample))
+    snap = progress.snapshot(root / "evals/fixtures/risky-wallet", exam, None, "Demo")
+    if not snap["coverage_complete"] or not snap["files"]:
+        raise ValueError("incomplete or empty demo scan")
+    return _load("dashboard").render("Acme Pay (fictional demo)", [snap], [])
+
+
+def _utility(cmd, args):
+    parser = argparse.ArgumentParser(prog=f"fintech-doctor {cmd}")
+    if cmd == "demo":
+        parser.add_argument("--no-open", action="store_true", help="only print the dashboard path")
+    opts = parser.parse_args(args)
+    try:
+        if cmd == "demo":
+            page = _sample_dashboard()
+            out = Path(tempfile.mkdtemp(prefix="fintech-doctor-")) / "demo.html"
+            _load("fdcore").write_private(out, page)
+            print(f"Demo dashboard (risky-wallet scan + fictional sample exam): {out}")
+            if not opts.no_open and not webbrowser.open(out.as_uri()):
+                print("Open the file above in a browser.")
+            return 0
+
+        version = (HERE.parent / "VERSION").read_text(encoding="utf-8").strip()
+        if not re.fullmatch(r"\d+\.\d+\.\d+", version):
+            raise ValueError("invalid VERSION file")
+        print(f"fintech-doctor {version}")
+        if cmd == "--version":
+            return 0
+        print(f"Installation: {HERE.parent}")
+        print(f"Python: {sys.version.split()[0]} ({sys.executable})")
+        if sys.version_info < (3, 9):
+            raise ValueError("Python 3.9 or newer required")
+        checks = _load("fd").entries()
+        required = {f"FD-{n:02}" for n in range(1, 73)}
+        required.update(f"FD-H{n}" for n in range(1, 11))
+        required.update(f"FD-E{n}" for n in range(1, 9))
+        if required - checks.keys():
+            raise ValueError("missing checks: " + ", ".join(sorted(required - checks.keys())))
+        print(f"Catalog: {len(checks)} checks")
+        if "default-src 'none'" not in _sample_dashboard():
+            raise ValueError("dashboard content security policy missing")
+        print("Dashboard: sample rendered successfully")
+        return 0
+    except (OSError, ValueError, ImportError, KeyError, webbrowser.Error) as exc:
+        print(f"{cmd} failed: {exc}", file=sys.stderr)
+        return 1
+
+
 def main(argv: list[str] | None = None) -> int:
     argv = list(sys.argv[1:] if argv is None else argv)
+    if argv and argv[0] in ("demo", "doctor", "--version"):
+        return _utility(argv[0], argv[1:])
     cmds = {"scan", "check", "status", "dashboard", "serve", "decide", "evidence", "theme", "forget", "tui", "help", "-h", "--help"}
     if not argv or argv[0] not in cmds:
         company = None
