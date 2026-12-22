@@ -1,4 +1,4 @@
-# 🩺 Fintech Doctor · by Blaze
+# <img src="assets/fintech-doctor.svg" alt="" width="64" height="64" align="absmiddle"> Fintech Doctor · by Blaze
 
 **Fintech compliance scanner for AI coding agents** — regulatory risk review for fintech codebases, including AI-built ones.
 
@@ -14,7 +14,23 @@ Fintech Doctor reads your repository, finds where the code is likely to break fi
 
 ## Install
 
-Paste this into your agent and it installs itself:
+### Install with the Skills CLI
+
+With Node.js and Python 3.9+ installed, run one of these commands in your project. The [Skills CLI](https://skills.sh/) installs the skill from this GitHub repository.
+
+```bash
+# Choose your agents interactively
+npx skills add DanielLambo/fintech-doctor-skill --skill fintech-doctor
+
+# Or target specific agents in one command
+npx skills add DanielLambo/fintech-doctor-skill --skill fintech-doctor -a codex claude-code cursor
+```
+
+Keep only the agent names you use. Add `-g` for a user-wide installation. Restart your agent and ask it to **run the doctor**. The optional terminal command requires a separate `./install.sh` step from the skill folder.
+
+### Install without Node.js
+
+Paste this into your agent:
 
 ```text
 Install Fintech Doctor for me by reading https://raw.githubusercontent.com/DanielLambo/fintech-doctor-skill/main/llms.txt

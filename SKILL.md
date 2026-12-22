@@ -1,6 +1,7 @@
 ---
 name: fintech-doctor
-description: Fintech Doctor by Blaze. Read-only, local compliance doctor for fintech and money apps, including AI-built ones. Scans a codebase and prints a diagnosis with stable FD check IDs, file:line evidence, the law and a fix plan. US consumer finance (UDAAP, Reg E/Z/DD, ROSCA, FDIC claims, TILA/EWA, OFAC, BSA/AML, money transmission, sponsor banks, ECOA/AI credit, GLBA, PCI, E-SIGN, state rules), EU (PSD2 SCA, GDPR, DORA, MiCA, AML, AI Act), ledgers, maker-checker and data retention, plus Stripe, Plaid, Supabase, Cloudflare, Vercel, Firebase, AWS, BaaS, KYC and LLM setups; HIPAA optional. Pre-mortem, company dashboard and a bank evidence pack mapped to PCI DSS and SOC 2. ACH fraud reviews, DORA vendor inventories, questionnaires and Trust Center previews. Offline by default, stores no code, secrets or personal data. Use for a compliance check, pre-launch review, "is this legal", "will I get fined", "run the doctor", "pre-mortem", "dashboard" or "evidence pack". Never edits code unasked.
+description: Review fintech apps, payment APIs, wallets and banking code for US and EU compliance risks before launch or sponsor-bank due diligence. Use when asked to run the doctor, audit Stripe payments or ACH transfers, check KYC/AML, OFAC, Reg E, PCI DSS, GDPR or DORA, or prepare SOC 2 evidence, security questionnaires and a compliance dashboard. Fintech Doctor by Blaze scans locally and gives each verified finding a file and line, regulatory reference and suggested fix.
+license: Fintech Doctor by Blaze Free Use License v1.0 (see LICENSE)
 ---
 
 # Fintech Doctor · by Blaze
