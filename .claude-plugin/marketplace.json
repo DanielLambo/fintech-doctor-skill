@@ -1,0 +1,14 @@
+{
+  "name": "fintech-doctor-skills",
+  "metadata": {"description": "Fintech compliance review skills for payment and banking software."},
+  "owner": {"name": "Daniel Lambo"},
+  "plugins": [
+    {
+      "name": "fintech-doctor",
+      "description": "Fintech Doctor by Blaze reviews fintech apps for payment, banking and compliance risks with local scans and evidence-backed findings.",
+      "source": "./",
+      "strict": false,
+      "skills": ["./"]
+    }
+  ]
+}

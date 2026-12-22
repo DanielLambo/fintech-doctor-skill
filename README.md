@@ -14,6 +14,23 @@ Fintech Doctor reads your repository, finds where the code is likely to break fi
 
 ## Install
 
+### Claude Code marketplace
+
+Install from the publisher's GitHub marketplace in Claude Code 2.1.275 or later.
+
+```text
+/plugin install fintech-doctor --marketplace DanielLambo/fintech-doctor-skill
+```
+
+Alternatively, add the marketplace and install the plugin in two steps.
+
+```text
+/plugin marketplace add DanielLambo/fintech-doctor-skill
+/plugin install fintech-doctor@fintech-doctor-skills
+```
+
+The scanner requires Python 3.9 or later. Use one installation method to avoid duplicate skills.
+
 ### Install with the Skills CLI
 
 With Node.js and Python 3.9+ installed, run one of these commands in your project. The [Skills CLI](https://skills.sh/) installs the skill from this GitHub repository.
