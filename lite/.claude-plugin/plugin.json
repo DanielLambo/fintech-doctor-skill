@@ -1,0 +1,23 @@
+{
+  "name": "fintech-doctor-lite",
+  "displayName": "Fintech Doctor Lite",
+  "version": "3.8.0",
+  "description": "Fintech Doctor by Blaze, text-only edition: Claude reviews fintech code for US and EU compliance risks using a catalog of checks, with a file and line for every finding.",
+  "author": {
+    "name": "Daniel Lambo",
+    "url": "https://github.com/DanielLambo"
+  },
+  "homepage": "https://github.com/DanielLambo/fintech-doctor-skill",
+  "repository": "https://github.com/DanielLambo/fintech-doctor-skill",
+  "license": "SEE LICENSE IN LICENSE",
+  "keywords": [
+    "fintech",
+    "compliance",
+    "payments",
+    "aml",
+    "kyc",
+    "pci-dss",
+    "soc2",
+    "gdpr"
+  ]
+}
