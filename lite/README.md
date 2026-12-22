@@ -33,6 +33,8 @@ The full edition is at [DanielLambo/fintech-doctor-skill](https://github.com/Dan
 
 The skill reads your project through Claude, under your own Claude account's terms and data settings. It adds no other recipient, has no telemetry, and tells Claude never to repeat secrets or personal data in a report. It doesn't edit your project unless you ask for a specific fix.
 
+[Privacy Policy](https://github.com/DanielLambo/fintech-doctor-skill/blob/directory-lite/lite/PRIVACY.md)
+
 ## Limits
 
 This is engineering triage, not legal advice, and a clean review doesn't mean you're compliant. Have a qualified lawyer review any compliance decision.
