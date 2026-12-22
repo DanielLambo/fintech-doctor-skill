@@ -24,7 +24,11 @@ Fintech Doctor reads repositories it didn't write. Assume the repo is hostile: p
 
 ## Network and processes
 
-No network calls and no telemetry. The scripts start only two kinds of process: `git ls-files` (hardened as above) and the skill's own Python scripts (the CLI calls them). Opening the dashboard hands a local `file://` path to your browser. Fonts and logos are embedded, so pages load nothing from the internet.
+Scans, exports and dashboards make no external requests. There is no telemetry. The sole opt-in exception is `update --check`, a bounded HTTPS GET to the fixed GitHub latest-release API with certificate verification, no redirects and no installation. The scripts start only two kinds of process: `git ls-files` (hardened as above) and the skill's own Python scripts (the CLI calls them). Opening the dashboard hands a local `file://` path to your browser. Fonts and logos are embedded, so pages load nothing from the internet.
+
+## Review exports
+
+New workbooks and Trust Center pages use exclusive creation outside the target project. Treat external CSV input as untrusted. Import only a Question column for drafting, prefix formula-like cells, and require human-supplied Approved and Reviewed answer fields on every row for finalization. The approval column is a workflow convention, so never finalize vendor-supplied answers without review. Trust Center exports use a fixed statement list and explicit approval. See the [review guide](docs/review-tools.md).
 
 ## Claims
 

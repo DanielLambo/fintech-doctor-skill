@@ -7,6 +7,18 @@ The version in `VERSION` is the single source for the scanner, both renderers an
 the eval suite. `FD catalog vX.Y` in report footers is that version without the
 patch number.
 
+## v3.8.0 — 2026-12-22
+
+- Try the fictional dashboard with `fintech-doctor demo` and verify installation with `doctor` and `--version`.
+- Track new scanner candidates on three clean fixtures and flag incomplete scans.
+
+- Add ACH review checklists and a DORA provider inventory with source locations.
+- Draft private questionnaire responses and export approved answers separately.
+- Preview and explicitly approve public Trust Center statements for offline HTML export.
+- Add a priority queue, review deadlines, removable filters, sorting and mobile navigation.
+- Normalize decision dates, surface incomplete coverage and isolate same-name project dashboards.
+- Add an opt-in GitHub release check. Scans and exports remain offline.
+
 ## v3.7.0 — 2026-11-30
 
 First tagged release. Everything before this shipped as the skill folder alone.

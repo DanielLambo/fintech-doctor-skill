@@ -1,6 +1,6 @@
 {
   "skill_name": "fintech-doctor",
-  "version": "3.7.0",
+  "version": "3.8.0",
   "method": "Run each prompt in an agent harness with this skill installed and the fixture as the working directory. Grade the report against expectations; every must_not_flag item is a hard fail if flagged as a finding.",
   "clean_candidate_baselines": {
     "clean-wallet": ["FD-09", "FD-10", "FD-52"],

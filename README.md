@@ -4,7 +4,7 @@
 
 <img src="https://img.shields.io/badge/python-3.9%2B%2C%20stdlib%20only-3776AB?style=flat-square" alt="Python 3.9+, standard library only"> <img src="https://img.shields.io/badge/works%20with-Claude%20Code%20·%20Cursor%20·%20Codex%20·%20OpenCode-7C3AED?style=flat-square" alt="Works with Claude Code, Cursor, Codex and OpenCode"> <img src="https://img.shields.io/badge/checks-72%20%2B%20health%20%2B%20EU-2E7D32?style=flat-square" alt="72 checks plus health and EU catalogs"> <img src="https://img.shields.io/badge/read--only-never%20edits%20code-555?style=flat-square" alt="Read-only: never edits code"> <a href="https://github.com/DanielLambo/fintech-doctor-skill/actions/workflows/ci.yml"><img src="https://github.com/DanielLambo/fintech-doctor-skill/actions/workflows/ci.yml/badge.svg" alt="CI status"></a>
 
-[Install](#install) · [Use it](#use-it) · [Dashboard](#the-dashboard) · [What it checks](#what-it-checks) · [Proof it works](#proof-it-works) · [Privacy](#private-by-design) · [License](#license)
+[Install](#install) · [Use it](#use-it) · [Dashboard](#the-dashboard) · [Review tools](docs/review-tools.md) · [What it checks](#what-it-checks) · [Proof it works](#proof-it-works) · [Privacy](#private-by-design) · [License](#license)
 
 Fintech Doctor reads your repository, finds where the code is likely to break financial regulation, and proves every finding with `file:line` evidence, the statute behind it, and a concrete fix.
 
@@ -38,6 +38,10 @@ Open your fintech project in your agent and say:
 | `run the doctor` | Full exam: scan, verify in context, graded report |
 | `is this legal?` | Pre-launch review, answered in founder terms |
 | `dashboard` | The page above, built from your exam |
+| `ACH fraud review` | Seven review prompts with possible evidence locations |
+| `DORA vendor register` | Editable provider inventory for contract review |
+| `draft answers to this questionnaire` | Private CSV with control matches, evidence and approval fields |
+| `preview our Trust Center` | Selected public statements for approval before export |
 | `evidence pack` | Sponsor-bank due-diligence folder, PCI DSS v4.0 / SOC 2 mapped, with six policy drafts |
 | `how do I fix #2` | The fix recipe for one finding, in your file names |
 | `premortem` | Ten evidence-backed questions on how this company dies |
@@ -51,6 +55,8 @@ It triages first — real money? real personal data? live? A sandbox project get
 
 One self-contained HTML file in `~/fintech-doctor-reports/` — no server, no npm, no account. Styles, fonts and your logo are inlined under a strict hash-pinned CSP, so you can email it, hand it to counsel, or print it to PDF.
 
+- Priority queue for open findings, expired decisions and acceptances due within 7, 14 or 30 days
+- Coverage warnings, project-specific filenames, sortable findings and mobile detail navigation
 - Findings with fixes and a plain-English line on what each means for the business
 - A founder-facing doctor's note: what matters most, what to do this week
 - PCI DSS v4.0 and SOC 2 readiness · pre-mortem score · accepted-risk log with owners
@@ -74,6 +80,20 @@ After installing, run `fintech-doctor demo` to scan the bundled risky wallet and
 
 Run `fintech-doctor --version` for the release or `fintech-doctor doctor` to check the installation path, Python version, check catalog and sample dashboard rendering.
 
+## Review tools
+
+Run these from a directory containing your `wallet` project. Keep exports outside it. The [review guide](docs/review-tools.md) explains evidence limits, approval and final export.
+
+```sh
+fintech-doctor ach wallet --out review/ach.csv
+fintech-doctor dora wallet --out review/providers.csv
+fintech-doctor questionnaire wallet --input questions.csv --out review/draft.csv
+fintech-doctor trust wallet --company "Example Pay" --policy privacy
+fintech-doctor update --check
+```
+
+The last command is an optional online release check. It never installs software. The Trust Center command previews the statements locally. No report is published.
+
 A finished exam reads like [this one](examples/sample-report.md) — the same report the dashboard is built from.
 
 ## What it checks
@@ -87,7 +107,7 @@ A finished exam reads like [this one](examples/sample-report.md) — the same re
 
 ## Proof it works
 
-[**27 of 27**](evals/RESULTS.md) expected checks surfaced across 10 fixtures, plus tests enforcing the rules in [SECURITY.md](SECURITY.md) — no network calls, symlinks refused, secrets never printed, CSP hashes pinned. Both run in CI on Python 3.9 and 3.13. CI tracks new candidate IDs across three clean fixtures. The wallet raises three leads that a correct exam clears. Pricing and support raise none.
+[**27 of 27**](evals/RESULTS.md) expected checks surfaced across 10 fixtures, plus tests enforcing the rules in [SECURITY.md](SECURITY.md) — offline scans, symlinks refused, secrets never printed, CSP hashes pinned. Both run in CI on Python 3.9 and 3.13. CI tracks new candidate IDs across three clean fixtures. The wallet raises three leads that a correct exam clears. Pricing and support raise none.
 
 ```bash
 python3 -m unittest discover -s tests
@@ -96,7 +116,7 @@ python3 evals/scorecard.py              # the recall table
 
 ## Private by design
 
-No network calls, no telemetry. Secrets are redacted; personal data is named by field and location, never by value; source code is never stored. Nothing is written inside your project — history lives in `~/.fintech-doctor/` and `progress.py forget <repo>` deletes it. See [PRIVACY.md](PRIVACY.md).
+Offline by default, with no telemetry. Only an explicit `update --check` contacts GitHub. Secrets are redacted; personal data is named by field and location, never by value; source code is never stored. Nothing is written inside your project — history lives in `~/.fintech-doctor/` and `progress.py forget <repo>` deletes it. See [PRIVACY.md](PRIVACY.md).
 
 ## Not legal advice
 

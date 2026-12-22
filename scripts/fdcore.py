@@ -125,6 +125,31 @@ def evidence_areas() -> list[dict]:
     return areas
 
 
+def review_date(value: str) -> date:
+    # Older Python versions do not accept compact ISO dates. Some stored
+    # decisions were written by newer versions which do.
+    if not isinstance(value, str):
+        raise ValueError("invalid review date")
+    if re.fullmatch(r"[0-9]{8}", value):
+        value = f"{value[:4]}-{value[4:6]}-{value[6:]}"
+    # Python 3.11+ also accepted ISO week dates on input.
+    week = re.fullmatch(r"([0-9]{4})-?W([0-9]{2})(?:-?([1-7]))?", value)
+    if week:
+        return date.fromisocalendar(int(week[1]), int(week[2]), int(week[3] or 1))
+    return date.fromisoformat(value)
+
+
+def coverage_warning(snapshot: dict) -> str:
+    if snapshot.get("coverage_complete") is True:
+        return ""
+    if snapshot.get("coverage_complete") is None:
+        return "Coverage unknown for this older snapshot. Run a fresh scan."
+    count = snapshot.get("skipped_count", "unknown")
+    return (f"Incomplete scan · {snapshot.get('files', 0)} files scanned · skipped entries: {count}. "
+            "Run fintech-doctor scan <repo> --verbose to inspect skipped paths. "
+            "Resolve unreadable files or narrow the target, then record a new exam.")
+
+
 def active_decisions(decisions: list[dict], today: date | None = None) -> dict[str, dict]:
     """Latest decision per check; 'reopen' clears it; expired accepted risks are flagged."""
     today = today or date.today()
@@ -136,17 +161,25 @@ def active_decisions(decisions: list[dict], today: date | None = None) -> dict[s
             out[d["fd"]] = dict(d)
     for d in out.values():
         until = d.get("until")
-        d["expired"] = bool(until and until < today.isoformat())
+        d["expired"] = False
+        if until is not None and until != "":
+            try:
+                deadline = review_date(until)
+            except ValueError:
+                # An unreadable date must never silently extend a decision.
+                d.update(expired=True, until="Invalid date")
+            else:
+                d.update(until=deadline.isoformat(), expired=deadline < today)
     return out
 
 
 def control_status(fd: str, snap: dict, decisions: dict[str, dict]) -> tuple[str, str]:
     """(status, evidence) for one control in one snapshot."""
     d = decisions.get(fd)
-    if d and not (d["status"] == "accepted" and d["expired"]):
+    if d and not d.get("expired"):
         return d["status"], d.get("reason", "")
-    if d and d["status"] == "accepted" and d["expired"]:
-        return "expired", f"accepted risk expired {d.get('until')}"
+    if d and d.get("expired"):
+        return "expired", f"decision expired {d.get('until')}"
     detail = {x["fd"]: x for x in snap.get("detail", [])}
     if fd in detail:
         where = detail[fd].get("where") or []
@@ -164,7 +197,7 @@ def control_status(fd: str, snap: dict, decisions: dict[str, dict]) -> tuple[str
 
 STATUS_LABEL = {
     "gap": "Gap", "lead": "Scan lead", "checked": "Checked", "verified": "In place (verified)",
-    "seen": "Seen in code", "accepted": "Accepted risk", "expired": "Acceptance expired",
+    "seen": "Seen in code", "accepted": "Accepted risk", "expired": "Decision expired",
     "na": "Not applicable", "closed": "Closed", "unknown": "Needs evidence",
 }
 

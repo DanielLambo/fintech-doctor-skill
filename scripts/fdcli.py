@@ -2,6 +2,11 @@
 """fintech-doctor: one command for scanning, reviewing and tracking compliance.
 
     fintech-doctor [repo]                 interactive terminal app (default)
+    fintech-doctor ach [repo] --out ../review.csv      ACH fraud monitoring checklist
+    fintech-doctor dora [repo] --out ../vendors.csv    draft ICT provider register
+    fintech-doctor questionnaire [repo] --input questions.csv --out ../review.csv
+    fintech-doctor trust [repo] --company NAME --policy privacy    preview a public security overview
+    fintech-doctor update --check                   check GitHub for a release (online)
     fintech-doctor demo [--no-open]       scan a fictional wallet and show its sample dashboard
     fintech-doctor doctor                 verify Python, catalog and dashboard rendering
     fintech-doctor --version              print the installed version
@@ -15,7 +20,7 @@
     fintech-doctor theme [repo] [--brand "#0A6CFF"] [--logo logo.svg] [--no-theme] [--reset]
     fintech-doctor forget [repo]
 
-Everything runs locally. The scanner gives leads; verified findings, plain-English
+Only update --check contacts GitHub. The scanner gives leads; verified findings, plain-English
 notes and fixes come from an exam your AI assistant runs with the skill.
 """
 from __future__ import annotations
@@ -51,9 +56,9 @@ def _repo(arg: str | None) -> Path:
 
 
 def dashboard_path(root: Path) -> Path:
-    company = _theme_override(_load("progress").store_for(root)).get("company") or root.name
-    slug = "".join(c if c.isalnum() else "-" for c in company.lower()).strip("-")[:40] or "project"
-    return Path(os.environ.get("FINTECH_DOCTOR_REPORTS", Path.home() / "fintech-doctor-reports")) / f"{slug}-compliance.html"
+    progress = _load("progress")
+    company = _theme_override(progress.store_for(root)).get("company")
+    return progress.dashboard_path(root, company)
 
 
 # --------------------------------------------------------------------------
@@ -82,7 +87,6 @@ def load_state(root: Path, company: str | None = None) -> dict:
 def _theme_override(path: Path) -> dict:
     t = path.with_suffix(".theme.json")
     if t.exists():
-        import json
         try:
             return json.loads(t.read_text(encoding="utf-8"))
         except ValueError:
@@ -234,6 +238,8 @@ class App:
         right = f"last exam {d['last']} · {d['exams']} exam{'s' if d['exams'] != 1 else ''}"
         if d.get("unrecorded"):
             right = "no exams recorded yet · scanner leads only"
+        if d.get("coverageWarning"):
+            right = "Coverage limited · run scan --verbose"
         self.put(0, max(2, w - len(right) - 2), right, self.col["muted"])
         x = 1
         for i, v in enumerate(VIEWS):
@@ -497,7 +503,6 @@ class App:
                 self.flash = "Rescanned. Leads updated; verified findings need a new exam." if p.returncode == 0 else (p.stderr.strip()[:120] or "scan failed")
             elif k == "o":
                 out = dashboard_path(self.root)
-                out.parent.mkdir(parents=True, exist_ok=True)
                 p = subprocess.run([sys.executable, str(HERE / "progress.py"), "show", str(self.root), "--company",
                                     self.d["company"], "--html", str(out)], capture_output=True, text=True)
                 if p.returncode == 0:
@@ -575,6 +580,10 @@ def _utility(cmd, args):
 
 def main(argv: list[str] | None = None) -> int:
     argv = list(sys.argv[1:] if argv is None else argv)
+    if argv and argv[0] == "update":
+        return _load("update").main(argv[1:])
+    if argv and argv[0] in ("ach", "dora", "questionnaire", "trust"):
+        return _load("workbooks").main(argv)
     if argv and argv[0] in ("demo", "doctor", "--version"):
         return _utility(argv[0], argv[1:])
     cmds = {"scan", "check", "status", "dashboard", "serve", "decide", "evidence", "theme", "forget", "tui", "help", "-h", "--help"}
@@ -601,7 +610,6 @@ def main(argv: list[str] | None = None) -> int:
         root = _repo(rest[0] if rest and not rest[0].startswith("-") else None)
         extra = rest[1:] if rest and not rest[0].startswith("-") else rest
         out = dashboard_path(root)
-        out.parent.mkdir(parents=True, exist_ok=True)
         return _run("progress.py", "show", root, "--html", out, "--serve" if cmd == "serve" else "--open", *extra)
     if cmd == "decide":
         return _run("progress.py", "decide", *rest)

@@ -26,7 +26,7 @@ import json
 import os
 import re
 import sys
-from datetime import date, datetime, timezone
+from datetime import datetime, timezone
 from pathlib import Path
 
 HERE = Path(__file__).resolve().parent
@@ -43,13 +43,49 @@ scan = _load("scan")
 core = _load("fdcore")
 
 
+def project_id(root: Path) -> str:
+    return hashlib.sha256(str(root.resolve()).encode()).hexdigest()[:10]
+
+
 def store_for(root: Path) -> Path:
     base = Path(os.environ.get("FINTECH_DOCTOR_HOME", Path.home() / ".fintech-doctor")).resolve()
     if base == root or root in base.parents:
         raise SystemExit("refusing to store history inside the project being examined")
-    digest = hashlib.sha256(str(root).encode()).hexdigest()[:10]
+    digest = project_id(root)
     safe = "".join(c if c.isalnum() or c in "-_" else "-" for c in root.name)[:40] or "project"
     return base / f"{safe}-{digest}.jsonl"
+
+
+def report_slug(value: str) -> str:
+    return "".join(c if c.isalnum() else "-" for c in value.lower()).strip("-")[:40] or "project"
+
+
+def dashboard_path(root: Path, company: str = "") -> Path:
+    root = root.resolve()
+    slug = report_slug(company or root.name)
+    folder = Path(os.environ.get("FINTECH_DOCTOR_REPORTS", Path.home() / "fintech-doctor-reports"))
+    return folder.absolute() / f"{slug}-{project_id(root)}-compliance.html"
+
+
+def refresh_path(root: Path, config: dict) -> Path | None:
+    """Recognize old shared report names without clobbering the old file."""
+    if not isinstance(config, dict) or not isinstance(config.get("dashboard"), str):
+        return None
+    previous = Path(config["dashboard"])
+    if not previous.is_absolute() or not previous.parent.is_dir() or previous.is_symlink():
+        return None
+    if "dashboard_project" in config:
+        if config["dashboard_project"] != store_for(root).stem:
+            return None
+    else:
+        company = config.get("company") or root.name
+        legacy = {report_slug(name) + "-compliance.html" for name in (company, root.name)}
+        if previous.name in legacy:
+            previous = previous.with_name(dashboard_path(root, company).name)
+    if previous.is_symlink():
+        return None
+    target = previous.resolve()
+    return None if target == root or root in target.parents else target
 
 
 def read_jsonl(path: Path) -> list[dict]:
@@ -105,6 +141,7 @@ def snapshot(root: Path, exam: dict | None, premortem, note: str) -> dict:
         "ts": datetime.now(timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ"),
         "version": scan.VERSION,
         "files": r["coverage"]["scanned_files"],
+        "skipped_count": len(r["coverage"]["skipped"]),
         "coverage_complete": r["coverage"]["complete"],
         "signals": sorted(r["signals"]),
         "platforms": r["platforms"],
@@ -147,6 +184,8 @@ def changes(hist: list[dict]):
     if len(hist) < 2:
         return None
     prev, last = hist[-2], hist[-1]
+    if any(core.coverage_warning(s) for s in (prev, last)):
+        return None
     verified = "open" in prev and "open" in last
     ids = lambda s: set(s.get("open") or []) if verified else set(s.get("candidates", {}))
     a, b = ids(prev), ids(last)
@@ -159,8 +198,12 @@ def text_summary(name: str, hist: list[dict], decisions: dict) -> str:
     urgent = lambda s: (s["verified"]["red"] + s["verified"]["orange"]) if s.get("verified") else None
     rows = [f"FINTECH DOCTOR · {name}", f"{len(hist)} exam(s) · {first['ts'][:10]} → {last['ts'][:10]}", ""]
 
+    warning = core.coverage_warning(last)
+    if warning:
+        rows.extend([warning, ""])
+
     def line(label, a, b, good_down=True):
-        d = "" if a is None or b is None or a == b else f"  {'down' if b < a else 'up'} {abs(b - a)} {'(better)' if (b < a) == good_down else '(worse)'}"
+        d = "" if warning or a is None or b is None or a == b else f"  {'down' if b < a else 'up'} {abs(b - a)} {'(better)' if (b < a) == good_down else '(worse)'}"
         rows.append(f"  {label:<26}{('—' if a is None else str(a)):>8}{('—' if b is None else str(b)):>8}{d}")
 
     rows.append(f"  {'':<26}{'first':>8}{'latest':>8}")
@@ -174,7 +217,7 @@ def text_summary(name: str, hist: list[dict], decisions: dict) -> str:
     if decisions:
         fp = [d for d in decisions.values() if d.get("false_positive")]
         exp = [d for d in decisions.values() if d.get("expired")]
-        rows += ["", f"  decisions: {len(decisions)} active · {len(fp)} false positive(s) · {len(exp)} expired acceptance(s)"]
+        rows += ["", f"  decisions: {len(decisions)} active · {len(fp)} false positive(s) · {len(exp)} expired decision(s)"]
     rows += ["", "  Leads and verified findings, not a compliance score."]
     return "\n".join(rows)
 
@@ -209,9 +252,13 @@ def main() -> int:
     path = store_for(root)
     dpath = path.with_suffix(".decisions.jsonl")
     if not a.html and (a.open or a.serve) and a.command == "show":
-        slug = "".join(c if c.isalnum() else "-" for c in (a.company or root.name).lower()).strip("-")[:40] or "project"
-        a.html = str(Path(os.environ.get("FINTECH_DOCTOR_REPORTS", Path.home() / "fintech-doctor-reports")) / f"{slug}-compliance.html")
-    out = Path(a.html).resolve() if a.html else None
+        a.html = str(dashboard_path(root, a.company))
+    out = Path(a.html).expanduser().absolute() if a.html else None
+    if out and out.is_symlink():
+        print("refusing to overwrite a dashboard symlink", file=sys.stderr)
+        return 2
+    if out:
+        out = out.resolve()
     if out and (out == root or root in out.parents):
         print("refusing to write the dashboard inside the project; pick another path", file=sys.stderr)
         return 2
@@ -220,11 +267,10 @@ def main() -> int:
     if a.command in ("record", "decide") and not out and tpath.exists():
         # Keep the dashboard current: rebuild it after every recorded exam or decision.
         try:
-            prev = json.loads(tpath.read_text(encoding="utf-8")).get("dashboard")
+            out = refresh_path(root, json.loads(tpath.read_text(encoding="utf-8")))
+            auto = out is not None
         except (OSError, ValueError):
-            prev = None
-        if prev and Path(prev).parent.is_dir() and not (root == Path(prev).resolve() or root in Path(prev).resolve().parents):
-            out, auto = Path(prev).resolve(), True
+            out = None
     if a.command == "theme":
         th_mod = _load("theme")
         cur = {} if a.reset or not tpath.exists() else json.loads(tpath.read_text(encoding="utf-8"))
@@ -270,7 +316,7 @@ def main() -> int:
             return 2
         if a.until:
             try:
-                date.fromisoformat(a.until)
+                a.until = core.review_date(a.until).isoformat()
             except ValueError:
                 print("--until must be YYYY-MM-DD", file=sys.stderr)
                 return 2
@@ -301,7 +347,7 @@ def main() -> int:
         core.write_private(out, dash.render(company, hist, read_jsonl(dpath), theme))
         try:  # remember the display name and where the dashboard lives, so later changes refresh it
             ov = json.loads(tpath.read_text(encoding="utf-8")) if tpath.exists() else {}
-            want = {**ov, "dashboard": str(out), **({"company": core.redact(a.company)[:80]} if a.company else {})}
+            want = {**ov, "dashboard_project": path.stem, "dashboard": str(out), **({"company": core.redact(a.company)[:80]} if a.company else {})}
             if want != ov:
                 tpath.parent.mkdir(mode=0o700, parents=True, exist_ok=True)
                 core.write_private(tpath, json.dumps(want))

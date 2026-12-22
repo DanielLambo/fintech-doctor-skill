@@ -71,6 +71,8 @@ def build(root: Path, out: Path, company: str, owner: str) -> list[Path]:
     idx = [f"# {company} evidence index", "",
            f"Prepared {today} by Fintech Doctor from {len(hist)} recorded exam(s). Grouped by the areas sponsor-bank due diligence covers (Interagency Guidance on Third-Party Relationships, June 2023). "
            "Statuses: In place (verified) has a checked location; Seen in code is a keyword match that still needs confirming; Needs evidence means supply a document or code.", ""]
+    if core.coverage_warning(snap):
+        idx += [core.coverage_warning(snap), ""]
     current = None
     for area, fd, control, label, ev, own in rows:
         if area != current:

@@ -44,8 +44,8 @@ Confirm it is installed, then tell them, in your own words:
   "dashboard", or "evidence pack" while inside a fintech codebase.
 - On a monorepo, point it at the folder that moves money:
   "run the doctor on apps/payments".
-- It is read-only: it never edits their code, makes no network calls,
-  and sends no telemetry. The scanner is pure Python and costs zero tokens.
+- It is read-only: it never edits their code, sends no telemetry and runs offline.
+  Only an explicit `update --check` contacts GitHub for release information. The scanner is pure Python and costs zero tokens.
 - It produces engineering triage, not legal advice.
 
 Do not run an exam now unless the user asks for one.
