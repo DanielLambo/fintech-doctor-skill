@@ -1,0 +1,26 @@
+{
+  "name": "fintech-doctor",
+  "displayName": "Fintech Doctor",
+  "version": "3.8.0",
+  "description": "Fintech Doctor by Blaze reviews fintech apps for payment, banking and compliance risks with local scans and evidence-backed findings.",
+  "author": {
+    "name": "Daniel Lambo",
+    "url": "https://github.com/DanielLambo"
+  },
+  "homepage": "https://github.com/DanielLambo/fintech-doctor-skill",
+  "repository": "https://github.com/DanielLambo/fintech-doctor-skill",
+  "license": "SEE LICENSE IN LICENSE",
+  "keywords": [
+    "fintech",
+    "compliance",
+    "payments",
+    "aml",
+    "kyc",
+    "pci-dss",
+    "soc2",
+    "gdpr"
+  ],
+  "skills": [
+    "./"
+  ]
+}
